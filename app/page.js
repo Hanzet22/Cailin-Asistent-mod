@@ -303,10 +303,8 @@ function HomeContent() {
 
   const categories = [
     { id: 'ALL', name: 'Semua Kategori', icon: '🌐' },
-    { id: 'AI', name: 'AI & Assist', icon: '🤖' },
     { id: 'DOWNLOADER', name: 'Downloader', icon: '📥' },
     { id: 'TOOLS', name: 'Tools & Utilities', icon: '🔧' },
-    { id: 'RPG', name: 'RPG Game System', icon: '🎮' },
     { id: 'MAKER', name: 'Sticker & Maker', icon: '🛠️' },
     { id: 'SEARCH', name: 'Search & Stalker', icon: '🔍' },
     { id: 'OWNER', name: 'Owner Control', icon: '👑' },
@@ -314,15 +312,13 @@ function HomeContent() {
 
   const sampleCommandsList = [
     { name: 'menu', category: 'MAIN', desc: 'Menampilkan menu utama bot interaktif' },
-    { name: 'ai', category: 'AI', desc: 'Tanya jawab dengan kecerdasan buatan GPT-4o' },
     { name: 'tiktok', category: 'DOWNLOADER', desc: 'Download video TikTok tanpa watermark' },
     { name: 'ytmp3', category: 'DOWNLOADER', desc: 'Download audio MP3 dari YouTube' },
     { name: 'ytmp4', category: 'DOWNLOADER', desc: 'Download video MP4 dari YouTube' },
     { name: 'sticker', category: 'MAKER', desc: 'Buat stiker dari gambar / video' },
     { name: 'ssweb', category: 'TOOLS', desc: 'Screenshot penuh halaman website' },
-    { name: 'adventure', category: 'RPG', desc: 'Petualangan RPG & dapatkan exp/item' },
-    { name: 'mine', category: 'RPG', desc: 'Tambang batu mulia & bijih besi' },
-    { name: 'profile', category: 'RPG', desc: 'Cek profil, level, HP, dan inventaris' },
+
+
     { name: 'pairing', category: 'OWNER', desc: 'Minta kode pairing WA dari terminal' },
     { name: 'restart', category: 'OWNER', desc: 'Restart engine bot WhatsApp' },
     { name: 'addprem', category: 'OWNER', desc: 'Tambah masa aktif akun premium' },

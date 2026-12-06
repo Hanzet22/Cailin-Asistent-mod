@@ -26,7 +26,6 @@ import {
   DisconnectReason,
   useMultiFileAuthState,
 } from '@whiskeysockets/baileys';
-import { alyaai } from 'alyaai';
 import { Boom } from '@hapi/boom';
 import path from 'path';
 import chalk from 'chalk';

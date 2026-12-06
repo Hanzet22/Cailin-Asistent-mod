@@ -12,13 +12,13 @@ export async function POST(request) {
     let reply = '';
 
     if (query.includes('halo') || query.includes('hi') || query.includes('p') || query.includes('helo')) {
-      reply = 'Halo master! 🎀 Akuh Cailin Assistant, siap membantu kamu kapan saja. Mau nyobain fitur AI, downloader, atau RPG?';
+      reply = 'Halo master! 🎀 Akuh Cailin Assistant, siap membantu kamu kapan saja. Mau nyobain fitur downloader, maker, atau tools?';
     } else if (query.includes('siapa kamu') || query.includes('bot')) {
       reply = 'Aku adalah **Cailin Assistant v2.0.0**, WhatsApp & Web Bot Assistant dengan gaya Shizuku! Dibuat dengan cinta oleh Mommy Kyu ✨';
     } else if (query.includes('pairing') || query.includes('login') || query.includes('connect')) {
       reply = 'Untuk menghubungkan WhatsApp kamu ke Cailin Bot, gunakan widget **WhatsApp Pairing Code** di atas atau masukkan nomor kamu di menu Pairing!';
     } else if (query.includes('fitur') || query.includes('command') || query.includes('menu')) {
-      reply = 'Cailin memiliki 12 kategori fitur unggulan:\n1. 🤖 **AI Assistant** (Chat GPT, Character AI)\n2. 🎮 **RPG & Games** (Adventure, Leveling)\n3. 📥 **Downloader** (TikTok, IG, YouTube, Spotify)\n4. 🛠️ **Tools & Utilities**\n5. 🎨 **Maker & Ephoto**\n6. 🔍 **Search & Stalker**\n\nScroll ke bagian **Command Explorer** di bawah untuk daftar lengkapnya!';
+      reply = 'Cailin memiliki fitur Downloader, Maker, Search, Stalker, Tools, dan Owner Control.';
     } else if (query.includes('owner') || query.includes('creator')) {
       reply = 'Developer utama Cailin Assistant adalah **Mommy Kyu** 💕\nWebsite API: https://api.kyzzz.eu.cc';
     } else {

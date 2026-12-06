@@ -192,22 +192,4 @@ export async function UpsertMsgHandle(kyu, msg, ctx, { cmd }) {
   console.log(
     chalk.gray(` └─ `) + chalk.bgGreen.black.bold(` SUCCESS `) + ' ' + chalk.greenBright(`Done in ${latency}ms\n`)
   );
-
-  
-  if (command.category === 'RPG' && global.db?.user?.[ctx.sender]) {
-    const userData = global.db.user[ctx.sender];
-    let needed = getExpNeeded(userData.level);
-    while (userData.exp >= needed) {
-      userData.exp -= needed;
-      userData.level++;
-      userData.hpMax += 20; userData.manaMax += 10;
-      userData.atk += 3; userData.def += 2;
-      userData.hp = userData.hpMax; userData.mana = userData.manaMax;
-      await kyu.sendMessage(ctx.id, {
-        text: `╭─〔 *LEVEL UP* 〕─⬿\n│\n│ ✨ Selamat *${userData.name}*!\n│ Naik ke level *${userData.level}*!\n│\n│ • HP Max : +20 (${userData.hpMax})\n│ • Mana   : +10 (${userData.manaMax})\n│ • ATK    : +3 (${userData.atk})\n│ • DEF    : +2 (${userData.def})\n│\n╰─〔 ${global.bot?.name} RPG 〕─⬿`,
-              }, { quoted: contactQuoted(ctx) });
-      needed = getExpNeeded(userData.level);
-    }
-    db.write(global.db);
-  }
 }

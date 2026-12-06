@@ -22,14 +22,12 @@ import { contactQuoted } from '../../lib/fakeQuoted.js';
 import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 
 const categoryEmojis = {
-  ai: '🤖',
   downloader: '📥',
   ephoto: '🎨',
   main: '📌',
   maker: '🛠️',
   owner: '👑',
   random: '🎲',
-  rpg: '🎮',
   search: '🔍',
   stalker: '🕵️',
   tools: '🔧'

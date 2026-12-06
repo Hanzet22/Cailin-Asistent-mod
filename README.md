@@ -121,7 +121,6 @@
  ├── 📁 plugins/                # 🧩 150+ ESM Command Plugins
  │   ├── 📁 ai/                 # 🤖 ChatGPT, Character AI, Prompt Tools
  │   ├── 📁 downloader/         # 📥 TikTok, IG, YouTube, Spotify, Pinterest
- │   ├── 📁 rpg/                # ⚔️ Adventure, Dungeon, Hunt, Market
  │   ├── 📁 tools/              # 🔧 Image Editor, Turnstile, Web Scraper
  │   └── 📁 owner/              # 👑 Owner Control & System Settings
  ├── 📄 index.js                # 🚀 Primary Baileys Engine Entrypoint
