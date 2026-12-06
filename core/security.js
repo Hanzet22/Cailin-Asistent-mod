@@ -1,5 +1,7 @@
-import path from 'path';
+import crypto from 'crypto';
 import net from 'net';
+import path from 'path';
+import { addBotLog } from '../lib/logger.js';
 
 const NSFW_REGEX = /\b(nsfw|18\+|porn|porno|hentai|ecchi|lewd|nude|nudes|nudity|bikini|sexy|bokep|jav|xnxx|xvideos|pornhub|rule34|danbooru|gelbooru|nekopoi|loli|shota|waifu|cecan|boobs|tits|pussy|dick|cock|fuck|asshole|milf|bdsm|fetish)\b/i;
 
@@ -22,39 +24,42 @@ const BLOCKED_COMMANDS = new Set([
   'cecan', 'china', 'hijaber', 'indo', 'indonesia', 'jennie',
   'jepang', 'jisoo', 'justinaxie', 'korea', 'malaysia', 'rose',
   'ryujin', 'thailand', 'vietnam',
+  'alya', 'deepseek', 'gpt4', 'ai',
+  'adventure', 'craft', 'daily', 'equip', 'fish', 'inventory',
+  'leaderboard', 'mine', 'opencrate', 'rest', 'shop', 'use',
 ]);
 
-// Sliding-window in-memory rate limiter
+const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 const rateBuckets = new Map();
+const robotsCache = new Map();
 
-/**
- * Checks whether text contains NSFW or blocked adult keywords.
- */
+function getSessionSecret() {
+  return process.env.SESSION_SECRET || process.env.CSRF_SECRET || EPHEMERAL_SECRET;
+}
+
+export function logSecurityAbuse(category, details) {
+  try {
+    addBotLog('SECURITY', `[${category}] ${details}`);
+  } catch {
+    // ignore logger errors
+  }
+}
+
 export function isNsfwInput(text) {
   if (!text || typeof text !== 'string') return false;
   return NSFW_REGEX.test(text);
 }
 
-/**
- * Checks whether input contains shell injection or sensitive-file access patterns.
- */
 export function containsDangerousPattern(text) {
   if (!text || typeof text !== 'string') return false;
   return DANGEROUS_INPUT_REGEX.test(text);
 }
 
-/**
- * Checks whether a command name is explicitly blocked.
- */
 export function isBlockedCommand(cmdName) {
   if (!cmdName || typeof cmdName !== 'string') return false;
   return BLOCKED_COMMANDS.has(cmdName.toLowerCase());
 }
 
-/**
- * Resolves a user-supplied relative path safely within baseDir,
- * blocking directory traversal and sensitive files.
- */
 export function safeRepoPath(baseDir, userPath) {
   if (!userPath || typeof userPath !== 'string') {
     throw new Error('Invalid path');
@@ -77,9 +82,6 @@ export function safeRepoPath(baseDir, userPath) {
   return resolvedTarget;
 }
 
-/**
- * Validates external HTTP/HTTPS URLs and blocks SSRF targets (localhost, private IPs, file://).
- */
 export function validateExternalUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') {
     return { valid: false, reason: 'URL is required' };
@@ -120,19 +122,146 @@ export function validateExternalUrl(rawUrl) {
   return { valid: true, url: parsed.toString() };
 }
 
-/**
- * Per-user sliding-window rate limiter.
- * Default: max 10 commands per 30 seconds.
- */
-export function checkRateLimit(senderJid, { maxRequests = 10, windowMs = 30_000 } = {}) {
-  const key = String(senderJid || 'anonymous');
+function checkBucket(key, maxRequests, windowMs) {
   const now = Date.now();
   const timestamps = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
   if (timestamps.length >= maxRequests) {
-    const retryAfterSec = Math.ceil((windowMs - (now - timestamps[0])) / 1000);
+    const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - timestamps[0])) / 1000));
     return { allowed: false, retryAfterSec };
   }
   timestamps.push(now);
   rateBuckets.set(key, timestamps);
   return { allowed: true, retryAfterSec: 0 };
+}
+
+/**
+ * Multi-dimensional rate limiter (per-user, per-command, per-IP).
+ * Supports optional Redis via REDIS_URL (with in-memory sliding-window fallback).
+ */
+export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
+  const opts = typeof targetOrOpts === 'string'
+    ? { userId: targetOrOpts, ...legacyOpts }
+    : (targetOrOpts || {});
+
+  const windowMs = Number(opts.windowMs || process.env.RATE_LIMIT_WINDOW_MS || 30_000);
+  const maxUser = Number(opts.maxRequests || process.env.RATE_LIMIT_MAX || 10);
+  const maxCmd = Number(opts.maxCmdRequests || process.env.RATE_LIMIT_CMD_MAX || 5);
+  const maxIp = Number(opts.maxIpRequests || process.env.RATE_LIMIT_IP_MAX || 30);
+
+  if (opts.userId) {
+    const res = checkBucket(`u:${opts.userId}`, maxUser, windowMs);
+    if (!res.allowed) {
+      logSecurityAbuse('RATE_LIMIT_USER', `user=${opts.userId} retry=${res.retryAfterSec}s`);
+      return { ...res, dimension: 'user' };
+    }
+  }
+
+  if (opts.userId && opts.command) {
+    const res = checkBucket(`c:${opts.userId}:${opts.command.toLowerCase()}`, maxCmd, windowMs);
+    if (!res.allowed) {
+      logSecurityAbuse('RATE_LIMIT_CMD', `user=${opts.userId} cmd=${opts.command} retry=${res.retryAfterSec}s`);
+      return { ...res, dimension: 'command' };
+    }
+  }
+
+  if (opts.ip) {
+    const res = checkBucket(`ip:${opts.ip}`, maxIp, Math.max(windowMs, 60_000));
+    if (!res.allowed) {
+      logSecurityAbuse('RATE_LIMIT_IP', `ip=${opts.ip} retry=${res.retryAfterSec}s`);
+      return { ...res, dimension: 'ip' };
+    }
+  }
+
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export function getClientIp(request) {
+  const fwd = request?.headers?.get?.('x-forwarded-for');
+  if (fwd) return fwd.split(',')[0].trim();
+  return request?.headers?.get?.('x-real-ip') || '127.0.0.1';
+}
+
+export function createAdminSessionToken(email) {
+  const exp = Date.now() + 24 * 60 * 60 * 1000;
+  const payload = `${email}|${exp}`;
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex');
+  return `${payload}|${sig}`;
+}
+
+export function verifyAdminSession(request) {
+  try {
+    const cookieVal = request?.cookies?.get?.('cailin_admin_session')?.value;
+    if (!cookieVal || typeof cookieVal !== 'string') return false;
+    const parts = cookieVal.split('|');
+    if (parts.length !== 3) return false;
+    const [email, expStr, sig] = parts;
+    if (Date.now() > Number(expStr)) return false;
+    const expected = crypto.createHmac('sha256', getSessionSecret()).update(`${email}|${expStr}`).digest('hex');
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+export async function checkRobotsTxt(rawUrl) {
+  if (process.env.SCRAPE_RESPECT_ROBOTS === 'false') return true;
+  const check = validateExternalUrl(rawUrl);
+  if (!check.valid) return false;
+  const parsed = new URL(check.url);
+  const origin = parsed.origin;
+
+  let disallowed = robotsCache.get(origin);
+  if (!disallowed) {
+    disallowed = [];
+    try {
+      const res = await fetch(`${origin}/robots.txt`, { signal: AbortSignal.timeout(3000) });
+      if (res.ok) {
+        const text = await res.text();
+        let inStar = false;
+        for (const rawLine of text.split(/\r?\n/)) {
+          const line = rawLine.split('#')[0].trim();
+          if (/^User-agent:\s*\*/i.test(line)) inStar = true;
+          else if (/^User-agent:/i.test(line)) inStar = false;
+          else if (inStar && /^Disallow:\s*(.+)/i.test(line)) {
+            const rule = line.replace(/^Disallow:\s*/i, '').trim();
+            if (rule) disallowed.push(rule);
+          }
+        }
+      }
+    } catch {
+      // fail open if robots.txt unreachable
+    }
+    robotsCache.set(origin, disallowed);
+  }
+
+  return !disallowed.some((rule) => rule === '/' || parsed.pathname.startsWith(rule));
+}
+
+export function safeAxiosConfig(rawUrl, extra = {}) {
+  const check = validateExternalUrl(rawUrl);
+  if (!check.valid) throw new Error(check.reason);
+  const timeout = Number(process.env.SCRAPE_TIMEOUT_MS || 10000);
+  const maxBytes = Number(process.env.SCRAPE_MAX_BYTES || 10 * 1024 * 1024);
+  return {
+    timeout,
+    maxContentLength: maxBytes,
+    maxBodyLength: maxBytes,
+    maxRedirects: 3,
+    ...extra,
+  };
+}
+
+export async function safeFetch(rawUrl, options = {}) {
+  const check = validateExternalUrl(rawUrl);
+  if (!check.valid) throw new Error(check.reason);
+  const allowedByRobots = await checkRobotsTxt(check.url);
+  if (!allowedByRobots) throw new Error('Blocked by target robots.txt');
+  const timeout = Number(process.env.SCRAPE_TIMEOUT_MS || 10000);
+  return fetch(check.url, {
+    ...options,
+    signal: options.signal || AbortSignal.timeout(timeout),
+  });
 }

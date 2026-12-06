@@ -139,7 +139,7 @@ export async function UpsertMsgHandle(kyu, msg, ctx, { cmd }) {
   const isOwner = checkIsOwner(kyu, ctx);
 
   if (!isOwner) {
-    const rl = checkRateLimit(ctx.sender);
+    const rl = await checkRateLimit({ userId: ctx.sender, command: ctx.cmd });
     if (!rl.allowed) {
       return ctx.reply(`⏳ Terlalu banyak perintah. Coba lagi dalam ${rl.retryAfterSec} detik.`);
     }

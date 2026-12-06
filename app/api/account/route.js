@@ -3,9 +3,21 @@ import fs from 'fs';
 import path from 'path';
 import { addBotLog } from '../../../lib/logger.js';
 import { verifyCSRFToken } from '../auth/session/route.js';
+import { checkRateLimit, getClientIp, verifyAdminSession } from '../../../core/security.js';
 
 export async function POST(request) {
   try {
+    const ip = getClientIp(request);
+    const rl = await checkRateLimit({ ip, command: 'api_account' });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Rate limit exceeded' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+      );
+    }
+    if (!verifyAdminSession(request)) {
+      return NextResponse.json({ error: 'Unauthorized: Admin session required' }, { status: 401 });
+    }
     const csrfToken = request.headers.get('x-csrf-token');
     if (!verifyCSRFToken(csrfToken)) {
       return NextResponse.json({ error: 'CSRF Token tidak valid atau kedaluwarsa!' }, { status: 403 });
@@ -75,6 +87,8 @@ export async function POST(request) {
     }
 
     if (action === 'toggle_setting') {
+      const ALLOWED_KEYS = new Set(['autoRead', 'antiCall', 'publicMode', 'welcomeMsg', 'antiSpam']);
+      if (!ALLOWED_KEYS.has(key)) return NextResponse.json({ error: 'Setting key tidak diizinkan' }, { status: 400 });
       const configPath = path.join(process.cwd(), 'data', 'config_overrides.json');
       let currentConfig = {};
       if (fs.existsSync(configPath)) {
