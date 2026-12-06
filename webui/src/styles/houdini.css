@@ -1,0 +1,21 @@
+@font-face {
+  font-family: 'Monaspace Argon';
+  src: url('/fonts/MonaspaceArgon-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+.houdini-grid {
+  --grid-size: 28;
+  --grid-color: rgba(0, 0, 0, 0.08);
+  background-color: #fffdf5;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@supports (background: paint(neobrutalGrid)) {
+  .houdini-grid {
+    background-image: paint(neobrutalGrid);
+  }
+}

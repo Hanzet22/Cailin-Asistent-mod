@@ -1,0 +1,23 @@
+---
+import '../styles/houdini.css';
+interface Props {
+  title?: string;
+}
+const { title = 'Cailin Assistant WebUI' } = Astro.props;
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <script is:inline>
+      if ('paintWorklet' in CSS) {
+        CSS.paintWorklet.addModule('/worklets/neobrutal-grid.js');
+      }
+    </script>
+  </head>
+  <body class="houdini-grid font-mono text-black min-h-screen">
+    <slot />
+  </body>
+</html>

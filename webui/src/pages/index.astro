@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CommandExplorer from '../components/CommandExplorer.vue';
+
+const sampleCommands = [
+  { name: 'menu', category: 'MAIN', desc: 'Menampilkan menu utama bot' },
+  { name: 'tiktok', category: 'DOWNLOADER', desc: 'Download video TikTok tanpa watermark' },
+  { name: 'ssweb', category: 'TOOLS', desc: 'Screenshot halaman website (SSRF protected)' },
+  { name: 'pinterest', category: 'SEARCH', desc: 'Cari gambar SFW dari Pinterest' },
+];
+---
+<BaseLayout title="Cailin Assistant — Astro + Vue WebUI">
+  <main class="py-10 px-4">
+    <header class="max-w-4xl mx-auto mb-8 p-6 border-4 border-black bg-white shadow-neo">
+      <h1 class="text-3xl font-extrabold">Cailin Assistant WebUI (Preview)</h1>
+      <p class="mt-2 text-sm">Astro + Vue 3 + Tailwind + CSS Houdini + Self-Hosted Fonts + Rust WASM</p>
+    </header>
+    <CommandExplorer client:load commands={sampleCommands} />
+  </main>
+</BaseLayout>
