@@ -30,7 +30,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     const time = parts[1] || "19:00";
 
     m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
-    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || "kyuujir";
+    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || '';
 
     let imgUrl = "";
     let buffer = null;

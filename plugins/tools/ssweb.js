@@ -28,7 +28,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     }
 
     m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang mengambil screenshot website...');
-    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || "kyuujir";
+    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || '';
 
     const apiUrl = global.API ? global.API('kyzz', '/api/tools/ssweb', { url }, 'apikey')
       : `https://api.kyzzz.eu.cc/api/tools/ssweb?url=${encodeURIComponent(url)}&apikey=${apiKey}`;

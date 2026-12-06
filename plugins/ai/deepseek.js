@@ -25,13 +25,13 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/ai/deepseek', {
       prompt: ctx.query
-    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/deepseek?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/deepseek?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     const responseText = data?.reply || data?.result || data?.answer || (typeof data === 'string' ? data : null);
 
     if (!responseText) {
-      const res = await axios.post('https://api.termai.cc/api/ai/deepseek', { prompt: ctx.query, key: global.termaiKey || 'Bell409' });
+      const res = await axios.post('https://api.termai.cc/api/ai/deepseek', { prompt: ctx.query, key: global.termaiKey || '' });
       const fallbackText = res.data?.data || res.data?.reply || res.data?.result;
       if (!fallbackText) throw new Error('API Deepseek tidak merespon');
       return kyu.sendMessage(ctx.id, { text: `🐳 *Deepseek AI*\n\n${fallbackText}` }, { quoted: simpleQuoted(ctx) });

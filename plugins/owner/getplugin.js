@@ -18,6 +18,7 @@
 import fs from 'fs';
 import path from 'path';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
+import { safeRepoPath } from '../../core/security.js';
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     try {
@@ -25,7 +26,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       if (!name) return ctx.reply('❌ Masukkan nama plugin.');
       const filename = name.endsWith('.js') ? name : `${name}.js`;
       const dir = path.join(process.cwd(), 'plugins');
-      const target = path.join(dir, filename);
+      const target = safeRepoPath(dir, filename);
       if (!fs.existsSync(target)) return ctx.reply(`❌ Plugin *${filename}* tidak ditemukan.`);
       const code = fs.readFileSync(target, 'utf-8');
       if (code.length > 65000) return ctx.reply('❌ Kode terlalu panjang.');

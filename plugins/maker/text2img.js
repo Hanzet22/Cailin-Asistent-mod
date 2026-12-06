@@ -25,7 +25,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/ai/text2img', {
       prompt: ctx.query
-    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/text2img?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/text2img?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const res = await axios.get(apiUrl, { responseType: 'arraybuffer' });
 

@@ -39,9 +39,6 @@ import {
   FileCode
 } from 'lucide-react';
 
-const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'akunml@gmail.com';
-const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PW || 'kyuujir';
-
 function HomeContent() {
   const searchParams = useSearchParams();
   const tabParam = searchParams ? searchParams.get('tab') : null;
@@ -185,23 +182,33 @@ function HomeContent() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
 
-    if (loginEmail.trim() === ADMIN_EMAIL && loginPassword.trim() === ADMIN_PASSWORD) {
-      setIsLoggedIn(true);
-      try { localStorage.setItem('cailin_logged_in', 'true'); } catch (e) {}
-      setLoginEmail('');
-      setLoginPassword('');
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsLoggedIn(true);
+        try { localStorage.setItem('cailin_logged_in', 'true'); } catch (err) {}
+        setLoginEmail('');
+        setLoginPassword('');
 
-      const now = new Date().toLocaleTimeString();
-      setConsoleLogs(prev => [
-        ...prev,
-        { id: Date.now(), time: now, tag: '[LOGIN]', text: `Admin ${ADMIN_EMAIL} logged in to Account Dashboard.` }
-      ]);
-    } else {
-      setLoginError('Email atau password salah!');
+        const now = new Date().toLocaleTimeString();
+        setConsoleLogs(prev => [
+          ...prev,
+          { id: Date.now(), time: now, tag: '[LOGIN]', text: `Admin ${data.email} logged in to Account Dashboard.` }
+        ]);
+      } else {
+        setLoginError(data.error || 'Email atau password salah!');
+      }
+    } catch {
+      setLoginError('Gagal menghubungi server autentikasi.');
     }
   };
 
@@ -308,7 +315,6 @@ function HomeContent() {
   const sampleCommandsList = [
     { name: 'menu', category: 'MAIN', desc: 'Menampilkan menu utama bot interaktif' },
     { name: 'ai', category: 'AI', desc: 'Tanya jawab dengan kecerdasan buatan GPT-4o' },
-    { name: 'turnstile', category: 'TOOLS', desc: 'Bypass Cloudflare Turnstile captcha' },
     { name: 'tiktok', category: 'DOWNLOADER', desc: 'Download video TikTok tanpa watermark' },
     { name: 'ytmp3', category: 'DOWNLOADER', desc: 'Download audio MP3 dari YouTube' },
     { name: 'ytmp4', category: 'DOWNLOADER', desc: 'Download video MP4 dari YouTube' },
@@ -610,7 +616,7 @@ function HomeContent() {
                         type="email"
                         value={loginEmail}
                         onChange={(e) => setLoginEmail(e.target.value)}
-                        placeholder="akunml@gmail.com"
+                        placeholder="admin@example.com"
                         className="neo-input"
                         required
                       />

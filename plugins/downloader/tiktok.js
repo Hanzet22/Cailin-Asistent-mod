@@ -26,7 +26,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/download/tiktok', { url }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/download/tiktok?url=${encodeURIComponent(url)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/download/tiktok?url=${encodeURIComponent(url)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
 

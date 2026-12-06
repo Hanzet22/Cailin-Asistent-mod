@@ -17,12 +17,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import axios from 'axios';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 function extractYtId(input) {
   const match = input.match(/(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([\w-]{6,})/);
@@ -44,7 +44,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Memulai download audio...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/download/ytmp3', { url: ytUrl }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/download/ytmp3?url=${encodeURIComponent(ytUrl)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/download/ytmp3?url=${encodeURIComponent(ytUrl)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     let audioUrl = data?.result?.downloadUrl || data?.result?.url || data?.downloadUrl;
@@ -68,7 +68,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
 
     if (isVoice) {
       const oggPath = path.join(tmpDir, `${time}.ogg`);
-      await execAsync(`ffmpeg -i "${mp3Path}" -avoid_negative_ts make_zero -ac 1 -c:a libopus "${oggPath}"`);
+      await execFileAsync('ffmpeg', ['-i', mp3Path, '-avoid_negative_ts', 'make_zero', '-ac', '1', '-c:a', 'libopus', oggPath]);
       await kyu.sendMessage(ctx.id, { audio: fs.readFileSync(oggPath), mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: simpleQuoted(ctx) });
       if (fs.existsSync(oggPath)) fs.unlinkSync(oggPath);
     } else {

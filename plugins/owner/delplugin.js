@@ -17,13 +17,15 @@
 
 import fs from 'fs';
 import path from 'path';
+import { safeRepoPath } from '../../core/security.js';
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     try {
       const name = ctx.args[0];
       if (!name) return ctx.reply('❌ Nama plugin tidak ditemukan.');
       const filename = name.endsWith('.js') ? name : `${name.toLowerCase()}.js`;
-      const target = path.join(process.cwd(), 'plugins', filename);
+      const pluginsDir = path.join(process.cwd(), 'plugins');
+      const target = safeRepoPath(pluginsDir, filename);
       if (!fs.existsSync(target)) return ctx.reply(`❌ Plugin *${filename}* tidak ditemukan.`);
       fs.unlinkSync(target);
       ctx.reply(`🗑️ Plugin *${filename}* berhasil dihapus.`);

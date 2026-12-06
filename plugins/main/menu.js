@@ -23,7 +23,6 @@ import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 
 const categoryEmojis = {
   ai: '🤖',
-  cecan: '👧',
   downloader: '📥',
   ephoto: '🎨',
   main: '📌',

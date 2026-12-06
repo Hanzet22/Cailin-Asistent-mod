@@ -24,14 +24,14 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang mencari gambar Pinterest...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/search/pinterest', { query: ctx.query }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/search/pinterest?query=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/search/pinterest?query=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     let images = data?.result || data?.data || (Array.isArray(data) ? data : []);
 
     if (!images || !images.length) {
       
-      const fallback = await axios.get(`https://api.termai.cc/api/search/pinterest?query=${encodeURIComponent(ctx.query)}&key=${global.termaiKey || 'Bell409'}`);
+      const fallback = await axios.get(`https://api.termai.cc/api/search/pinterest?query=${encodeURIComponent(ctx.query)}&key=${global.termaiKey || ''}`);
       images = fallback.data?.data || [];
     }
 

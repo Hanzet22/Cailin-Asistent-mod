@@ -16,14 +16,10 @@
 **/
 
 import axios from "axios";
-import { exec } from "child_process";
 import fs from "fs";
 import path from "path";
-import { promisify } from "util";
 import { writeExifImg, writeExifVid } from "../../lib/exif.js";
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
-
-const execAsync = promisify(exec);
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       try {

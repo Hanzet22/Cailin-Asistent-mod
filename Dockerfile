@@ -1,5 +1,5 @@
-# Base image Node.js 20 LTS Alpine
-FROM node:20-alpine AS base
+# Base image Node.js 24 LTS Alpine
+FROM node:24-alpine AS base
 
 # Environment variables
 ENV NODE_ENV=production

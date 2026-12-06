@@ -15,12 +15,12 @@
    
 **/
 
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import util from 'util';
 import chalk from 'chalk';
 import axios from 'axios';
 
-const execAsync = util.promisify(exec);
+const execFileAsync = util.promisify(execFile);
 
 export async function checkGitHubUpdate() {
   try {
@@ -40,8 +40,8 @@ export async function checkGitHubUpdate() {
 
       
       try {
-        await execAsync('git fetch origin main', { timeout: 10000 });
-        const { stdout: status } = await execAsync('git status -uno');
+        await execFileAsync('git', ['fetch', 'origin', 'main'], { timeout: 10000 });
+        const { stdout: status } = await execFileAsync('git', ['status', '-uno']);
         
         if (status.includes('behind')) {
           console.log(chalk.yellow(`\n[📢 UPDATE GITHUB TERSEDIA]`));

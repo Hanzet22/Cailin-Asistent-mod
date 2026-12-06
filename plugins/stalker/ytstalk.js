@@ -24,7 +24,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang mencari channel YouTube...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/stalk/ytstalk', { username: ctx.query }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/stalk/ytstalk?username=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/stalk/ytstalk?username=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     const ch = data?.result || data?.data;

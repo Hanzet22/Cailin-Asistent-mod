@@ -30,7 +30,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     if (!user1) return ctx.reply("❌ Masukkan minimal nama user1!\nContoh: *.ffduo kyuu|naa*");
 
     m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
-    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || "kyuujir";
+    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || '';
 
     const apiUrl = global.API ? global.API('kyzz', '/api/canvas/ffduo', {
       user1,

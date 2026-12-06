@@ -24,7 +24,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
 
     const [inputText, carrier = "Telkomsel"] = input.split("|").map(v => v.trim());
     m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
-    const apiKey = global.api?.termaiKey || global.bot?.key?.termai_api || "Bell409";
+    const apiKey = global.api?.termaiKey || global.bot?.key?.termai_api || '';
 
     const params = new URLSearchParams({
       text: inputText,

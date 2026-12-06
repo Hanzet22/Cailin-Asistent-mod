@@ -17,11 +17,11 @@
 
 import fs from 'fs';
 import path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import util from 'util';
 import { createReadStream } from 'fs';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
-const execAsync = util.promisify(exec);
+const execFileAsync = util.promisify(execFile);
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     try {
@@ -31,7 +31,10 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       fs.mkdirSync(backupDir, { recursive: true });
       const zipPath = path.join(backupDir, `script-${timestamp}.zip`);
       await ctx.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
-      await execAsync(`cd "${root}" && zip -r "${zipPath}" . -x "node_modules/*" "session/*" ".git/*" "tmp/*" "*.log"`);
+      await execFileAsync('zip', [
+        '-r', zipPath, '.',
+        '-x', 'node_modules/*', 'session/*', '.git/*', 'tmp/*', '*.log', '.env*', 'data/config_overrides.json'
+      ], { cwd: root });
       if (!fs.existsSync(zipPath)) return ctx.reply('❌ Backup gagal dibuat.');
       const chunks = [];
       for await (const chunk of createReadStream(zipPath)) chunks.push(chunk);

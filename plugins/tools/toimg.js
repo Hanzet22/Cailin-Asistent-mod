@@ -16,14 +16,14 @@
 **/
 
 import axios from "axios";
-import { exec } from "child_process";
+import { execFile } from "child_process";
 import fs from "fs";
 import path from "path";
 import { promisify } from "util";
 import { writeExifImg, writeExifVid } from "../../lib/exif.js";
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       try {
@@ -41,14 +41,14 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
         const isAnimated = ctx.quoted?.stickerMessage?.isAnimated || false;
         
         if (isAnimated) {
-          await execAsync(`ffmpeg -i "${getPath("webp")}" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "${getPath("mp4")}"`);
+          await execFileAsync('ffmpeg', ['-i', getPath("webp"), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', getPath("mp4")]);
           await kyu.sendMessage(ctx.id, {
             video: fs.readFileSync(getPath("mp4")),
             caption: "✅ Berhasil dikonversi ke video!"
           }, { quoted: simpleQuoted(ctx) });
           fs.unlinkSync(getPath("mp4"));
         } else {
-          await execAsync(`ffmpeg -i "${getPath("webp")}" "${getPath("png")}"`);
+          await execFileAsync('ffmpeg', ['-i', getPath("webp"), getPath("png")]);
           await kyu.sendMessage(ctx.id, {
             image: fs.readFileSync(getPath("png")),
             caption: "✅ Berhasil dikonversi ke gambar!"

@@ -39,7 +39,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Memulai download video...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/download/ytmp4', { url: ytUrl }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/download/ytmp4?url=${encodeURIComponent(ytUrl)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/download/ytmp4?url=${encodeURIComponent(ytUrl)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     let videoUrl = data?.result?.downloadUrl || data?.result?.url || data?.downloadUrl;

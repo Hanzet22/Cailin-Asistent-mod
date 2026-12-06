@@ -33,7 +33,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     }
 
     let imgurl = await uploadCatbox(buffer);
-    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || "kyuujir";
+    const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || '';
 
     const apiUrl = global.API ? global.API('kyzz', '/api/tools/remini', { url: imgurl }, 'apikey')
       : `https://api.kyzzz.eu.cc/api/tools/remini?url=${encodeURIComponent(imgurl)}&apikey=${apiKey}`;
@@ -49,7 +49,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
 
     
     let termaiRes = await axios.get("https://api.termai.cc/api/tools/remini", {
-      params: { url: imgurl, key: global.termaiKey || "Bell409" }
+      params: { url: imgurl, key: global.termaiKey || '' }
     });
     if (!termaiRes.data?.status) throw new Error("Gagal enhance gambar");
 

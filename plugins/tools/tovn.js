@@ -17,12 +17,12 @@
 
 import fs from 'fs';
 import path from 'path';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { promisify } from 'util';
 import { downloadContentFromMessage } from '@whiskeysockets/baileys';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
 
-const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   const media = ctx.media || ctx.quoted?.media;
@@ -47,7 +47,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
 
     fs.writeFileSync(inputPath, inputBuf);
 
-    await execAsync(`ffmpeg -i "${inputPath}" -avoid_negative_ts make_zero -ac 1 -c:a libopus "${outputPath}"`);
+    await execFileAsync('ffmpeg', ['-i', inputPath, '-avoid_negative_ts', 'make_zero', '-ac', '1', '-c:a', 'libopus', outputPath]);
 
     const opusBuf = fs.readFileSync(outputPath);
 

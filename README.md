@@ -3,10 +3,10 @@
   # 🎀 CAILIN ASSISTANT v2.0.0
   ### ⚡ Next-Gen Web & WhatsApp Bot Engine ⚡
 
-  [![Next.js](https://img.shields.io/badge/Next.js-14.x-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+  [![Next.js](https://img.shields.io/badge/Next.js-16.x-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
   [![Baileys](https://img.shields.io/badge/Baileys-ESM-blueviolet?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
   [![Style](https://img.shields.io/badge/Style-Neobrutalism-FF6B6B?style=for-the-badge)](https://github.com/RynnStecu/Cailin-Asistent)
-  [![Node.js](https://img.shields.io/badge/Node.js-v18%2B%20%2F%20v20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+  [![Node.js](https://img.shields.io/badge/Node.js-v24%2B_LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
   [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
   <p align="center">
@@ -47,10 +47,10 @@
 
 | Komponen | Teknologi / Library | Deskripsi |
 | :--- | :--- | :--- |
-| **Frontend Framework** | `Next.js 14 (App Router)` & `React 18` | Dashboard web interaktif dan SSR/Serverless API Endpoints |
+| **Frontend Framework** | `Next.js 16 (App Router)` & `React 19` | Dashboard web interaktif dan SSR/Serverless API Endpoints |
 | **Bot Engine Core** | `@whiskeysockets/baileys` (ESM) | Library WhatsApp Multi-Device Protocol socket handler |
 | **Styling System** | `Vanilla CSS` + `Neobrutalism Design System` | Tampilan retro-futuristik berkecepatan tinggi & responsif |
-| **Runtime & Environment** | `Node.js v18+ / v20+` | Server runtime pendukung Dual Engine Launcher (`start-all.js`) |
+| **Runtime & Environment** | `Node.js v24+ LTS` | Server runtime pendukung Dual Engine Launcher (`start-all.js`) |
 | **Network & Tunneling** | `Cloudflare Tunnel (cloudflared)` | Fitur expose localhost ke publik secara otomatis & aman |
 | **Containerization** | `Docker` & `Docker Compose` | Dukungan deployment mandiri berbasis container |
 
@@ -136,9 +136,10 @@
 ## 🚀 Instalasi & Memulai
 
 ### 1. Prasyarat Sistem
-- **Node.js**: `v18.x` atau `v20.x` *(Direkomendasikan Node 20 LTS)*
+- **Node.js**: `v24.x+` *(Direkomendasikan Node 24 LTS)*
 - **NPM / PNPM / Yarn**
 - **Git CLI**
+- **Environment Variables** *(Wajib untuk keamanan)*: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `OWNER_NUMBERS`, `KYZZ_API_KEY`, `TERMAI_API_KEY`
 
 ### 2. Clone Repository & Install Dependencies
 ```bash

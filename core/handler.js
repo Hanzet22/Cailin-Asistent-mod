@@ -20,6 +20,12 @@ import { getExpNeeded } from './tools.js';
 import { contactQuoted } from '../lib/fakeQuoted.js';
 import db from '../data/db.js';
 import { addBotLog } from '../lib/logger.js';
+import {
+  isNsfwInput,
+  containsDangerousPattern,
+  isBlockedCommand,
+  checkRateLimit,
+} from './security.js';
 
 
 export function checkIsOwner(kyu, ctx) {
@@ -118,7 +124,26 @@ export async function UpsertMsgHandle(kyu, msg, ctx, { cmd }) {
     return;
   }
 
+  if (isBlockedCommand(ctx.cmd)) {
+    return ctx.reply('❌ Perintah ini dinonaktifkan demi keamanan & kepatuhan.');
+  }
+
+  if (isNsfwInput(ctx.query) || isNsfwInput(ctx.text)) {
+    return ctx.reply('❌ Permintaan mengandung kata kunci NSFW/terlarang dan ditolak.');
+  }
+
+  if (containsDangerousPattern(ctx.query)) {
+    return ctx.reply('❌ Input mengandung pola perintah berbahaya dan ditolak.');
+  }
+
   const isOwner = checkIsOwner(kyu, ctx);
+
+  if (!isOwner) {
+    const rl = checkRateLimit(ctx.sender);
+    if (!rl.allowed) {
+      return ctx.reply(`⏳ Terlalu banyak perintah. Coba lagi dalam ${rl.retryAfterSec} detik.`);
+    }
+  }
 
   
   if (command.register && !isOwner) {

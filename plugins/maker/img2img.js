@@ -51,8 +51,9 @@ Atau prompt bebas:
         }
         
         m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang diproses, mohon tunggu...');
+        const termaiKey = global.termaiKey || process.env.TERMAI_API_KEY || "";
         let res = await axios.post(
-          "https://api.termai.cc/api/img2img/edit?key=Bell409",
+          `https://api.termai.cc/api/img2img/edit?key=${encodeURIComponent(termaiKey)}`,
           { image: buffer, prompt },
           {
             headers: { "Content-Type": "application/json" },

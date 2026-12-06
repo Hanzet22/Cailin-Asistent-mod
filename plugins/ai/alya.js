@@ -26,7 +26,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     const apiUrl = global.API ? global.API('kyzz', '/api/ai/alya', {
       message: ctx.query,
       session: ctx.sender
-    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/alya?message=${encodeURIComponent(ctx.query)}&session=${encodeURIComponent(ctx.sender)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/alya?message=${encodeURIComponent(ctx.query)}&session=${encodeURIComponent(ctx.sender)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl);
     if (!data.status) return ctx.reply(data.message || '❌ Terjadi kesalahan pada Alya AI.');

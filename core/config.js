@@ -17,8 +17,11 @@
 
 import fs from 'fs';
 
-global.owner = ['62*****'];
-global.botNumber = '62****';
+const envOwners = process.env.OWNER_NUMBERS
+  ? process.env.OWNER_NUMBERS.split(',').map((s) => s.trim()).filter(Boolean)
+  : ['62*****'];
+global.owner = envOwners;
+global.botNumber = process.env.BOT_NUMBER || '62****';
 global.botname = 'Cailin Assistant';
 global.author = '@mommykyuu';
 global.version = '2.0.0';
@@ -32,8 +35,8 @@ global.website = 'https://api.kyzzz.eu.cc';
 global.sourceUrl = 'https://api.kyzzz.eu.cc';
 global.newsletterJid = '120363407145383686@newsletter';
 global.newsletterName = 'Kyu Multi Device';
-global.kyzzKey = 'ambil_sendiri';
-global.termaiKey = 'ambil_sendiri';
+global.kyzzKey = process.env.KYZZ_API_KEY || '';
+global.termaiKey = process.env.TERMAI_API_KEY || '';
 global.defaultLimit = 20;
 let configOverrides = {};
 if (fs.existsSync('./data/config_overrides.json')) {
@@ -42,7 +45,7 @@ if (fs.existsSync('./data/config_overrides.json')) {
   } catch (_) {}
 }
 
-global.pairingCode = process.env.PAIRING_CODE || configOverrides.pairingCode || 'KYUU2026';
+global.pairingCode = process.env.PAIRING_CODE || configOverrides.pairingCode || '';
 global.cloudflaredToken = process.env.CLOUDFLARED_TOKEN || configOverrides.cloudflaredToken || '';
 
 

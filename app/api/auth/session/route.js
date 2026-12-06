@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 
 
-const CSRF_SECRET = process.env.CSRF_SECRET || 'cailin_secure_csrf_secret_key_2026';
+const CSRF_SECRET = process.env.CSRF_SECRET || crypto.randomBytes(32).toString('hex');
 
 export function generateCSRFToken() {
   const timestamp = Date.now().toString();

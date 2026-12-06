@@ -53,7 +53,7 @@ export async function GET() {
       description: 'Pencarian informasi & profil sosial media',
       commands: [
         { name: 'google', usage: '.google <query>', desc: 'Cari informasi langsung dari Google Search' },
-        { name: 'pinterest', usage: '.pinterest <query>', desc: 'Cari fotoHD & estetik dari Pinterest' },
+        { name: 'pinterest', usage: '.pinterest <query>', desc: 'Cari gambar SFW dari Pinterest' },
         { name: 'igstalk', usage: '.igstalk <username>', desc: 'Cek profil, followers, & bio Instagram' },
         { name: 'ttstalk', usage: '.ttstalk <username>', desc: 'Stalking akun TikTok' }
       ]

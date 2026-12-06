@@ -25,7 +25,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang mencari profil TikTok...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/stalk/tiktok', { username }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/stalk/tiktok?username=${encodeURIComponent(username)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/stalk/tiktok?username=${encodeURIComponent(username)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     const user = data?.result || data?.data;

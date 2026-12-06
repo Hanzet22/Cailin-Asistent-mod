@@ -25,7 +25,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/ai/gpt4', {
       prompt: ctx.query
-    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/gpt4?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+    }, 'apikey') : `https://api.kyzzz.eu.cc/api/ai/gpt4?prompt=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl);
     const resultText = data.reply || data.result || data.text || (typeof data === 'string' ? data : null);

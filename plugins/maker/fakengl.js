@@ -27,7 +27,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     const inputText = parts[0];
     const bgColor = parts[1] || "dark";
 
-    const apiKey = global.api?.termaiKey || global.bot?.key?.termai_api || "Bell409";
+    const apiKey = global.api?.termaiKey || global.bot?.key?.termai_api || '';
     const res = await axios.get(
       `https://api.termai.cc/api/maker/ngl`,
       {

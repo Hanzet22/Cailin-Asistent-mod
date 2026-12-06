@@ -24,7 +24,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   m.reply(global.msg?.wait || global.mess?.wait || '⏳ Sedang mencari video TikTok...');
   try {
     const apiUrl = global.API ? global.API('kyzz', '/api/search/tiktok', { query: ctx.query }, 'apikey')
-      : `https://api.kyzzz.eu.cc/api/search/tiktok?query=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || 'kyuujir'}`;
+      : `https://api.kyzzz.eu.cc/api/search/tiktok?query=${encodeURIComponent(ctx.query)}&apikey=${global.kyzzKey || ''}`;
 
     const { data } = await axios.get(apiUrl).catch(() => ({ data: null }));
     const result = data?.result || data?.data;
