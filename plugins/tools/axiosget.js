@@ -16,6 +16,7 @@
 **/
 
 import axios from 'axios';
+import { validateExternalUrl, checkRobotsTxt, safeAxiosConfig, isNsfwInput } from '../../core/security.js';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
@@ -31,7 +32,10 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
   }
 
   try {
-    const res = await axios.get(targetUrl, {
+    const _urlCheck = validateExternalUrl(targetUrl);
+      if (!_urlCheck.valid) return ctx.reply('❌ URL diblokir: ' + _urlCheck.reason);
+      if (!(await checkRobotsTxt(_urlCheck.url))) return ctx.reply('❌ Diblokir oleh robots.txt target.');
+      const res = await axios.get(targetUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/117.0 Safari/537.36',
       },

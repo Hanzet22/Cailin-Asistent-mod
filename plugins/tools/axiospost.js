@@ -16,6 +16,7 @@
 **/
 
 import axios from "axios";
+import { validateExternalUrl, checkRobotsTxt, safeAxiosConfig, isNsfwInput } from '../../core/security.js';
 import fs from "fs";
 import path from "path";
 import { writeExifImg, writeExifVid } from "../../lib/exif.js";
@@ -28,7 +29,10 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
         
         const url = ctx.args[0];
         const body = JSON.parse(ctx.args.slice(1).join(" "));
-        const res = await axios.post(url, body);
+        const _urlCheck = validateExternalUrl(url);
+      if (!_urlCheck.valid) return ctx.reply('❌ URL diblokir: ' + _urlCheck.reason);
+      if (!(await checkRobotsTxt(_urlCheck.url))) return ctx.reply('❌ Diblokir oleh robots.txt target.');
+      const res = await axios.post(url, body);
         
         await kyu.sendMessage(ctx.id, {
           text: JSON.stringify(res.data, null, 2).slice(0, 4000)

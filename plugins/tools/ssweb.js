@@ -16,6 +16,7 @@
 **/
 
 import axios from 'axios';
+import { validateExternalUrl, checkRobotsTxt, safeAxiosConfig, isNsfwInput } from '../../core/security.js';
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
@@ -33,7 +34,10 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     const apiUrl = global.API ? global.API('kyzz', '/api/tools/ssweb', { url }, 'apikey')
       : `https://api.kyzzz.eu.cc/api/tools/ssweb?url=${encodeURIComponent(url)}&apikey=${apiKey}`;
 
-    const res = await axios.get(apiUrl, { responseType: 'arraybuffer' }).catch(() => null);
+    const _urlCheck = validateExternalUrl(apiUrl);
+      if (!_urlCheck.valid) return ctx.reply('❌ URL diblokir: ' + _urlCheck.reason);
+      if (!(await checkRobotsTxt(_urlCheck.url))) return ctx.reply('❌ Diblokir oleh robots.txt target.');
+      const res = await axios.get(apiUrl, { responseType: 'arraybuffer' }).catch(() => null);
 
     if (res && res.data) {
       return await kyu.sendMessage(ctx.id, {
