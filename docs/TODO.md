@@ -14,6 +14,7 @@ All core cleanup, security hardening, Node 24 LTS upgrade, self-hosted fonts, an
 | **Tasks 4 & 5: WebUI & Rust Phase A Scaffold** | Created `webui/` (Astro + Vue 3 + Tailwind + CSS Houdini + TS) & `rust-core/` (`wasm-bindgen` crate) while keeping Next.js `app/` intact | `dcc74c5` | Done |
 | **License Normalization & NSFW Sweep** | Replaced `LICENSE` with canonical MIT text; README license section rewritten (no "All Rights Reserved", owner attribution + MIT usage notice); repo-wide NSFW sweep verified clean (protection-only code) | this PR | Done |
 | **Security Tests & Redis Rate Limiter** | Added `tests/security.test.js` (28 tests, Node built-in runner, `npm test`); wired `REDIS_URL` (ioredis) with in-memory fallback + bucket pruning; gated proxy headers behind `TRUST_PROXY`; redirect re-validation in `safeFetch()`; blocked IPv6/CGNAT/mapped ranges in `validateExternalUrl()`; full review in `docs/SECURITY_REVIEW.md` | this PR | Done |
+| **Deprecated Package & Dead-Link Purge** | Upstream account/repo deleted → removed npm-deprecated `fluent-ffmpeg` (direct `ffmpeg` CLI spawn in `lib/exif.js`) + `string-similarity`, and unused `file-type`/`moment-timezone`/`syntax-error`/`jimp`; added `overrides` for vulnerable transitive deps (`minimatch`, `css-what`, `css-select`) → `npm audit` clean; `core/updater.js` repointed to this fork; all dead `RynnStecu` links removed from README (attribution kept as text) | this PR | Done |
 
 ---
 
@@ -23,6 +24,7 @@ All core cleanup, security hardening, Node 24 LTS upgrade, self-hosted fonts, an
 3. **Redirect-SSRF in Axios Plugins:** scrape plugins still follow up to 3 axios redirects to unvalidated targets (and DNS rebinding is unmitigated). `safeFetch()` now re-validates each hop; add an axios interceptor or migrate plugins to `safeFetch` (see `docs/SECURITY_REVIEW.md` H1).
 4. **WebUI Feature Parity & Cutover:** `webui/` currently scaffolds the Command Explorer preview; login, live logs, pairing code generator, and status polling still live in Next.js `app/`.
 5. **Rust Phase B & Phase C:** Phase B (Rust HTTP/IPC sidecar for `core/handler.js` hot path & scraper worker) and Phase C (full Rust evaluation) are planned in `docs/RUST-MIGRATION.md`, not yet implemented.
+6. **Breaking major-version upgrades (optional):** `baileys` 7.x, `chalk` 6, `chokidar` 6, `ioredis` 6, `pino` 10 exist but are breaking changes — evaluate separately after the 0-vuln baseline is stable.
 
 ---
 

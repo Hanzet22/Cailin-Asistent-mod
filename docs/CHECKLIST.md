@@ -20,6 +20,10 @@
 - [x] Sweep repo for residual NSFW/hentai/18+/gore content — verified clean (only the `isNsfwInput` protection functions in `core/security.js`, `core/handler.js`, and scrape plugins remain; those are the blocklist, not features)
 - [x] Replace `LICENSE` with the canonical MIT License text (`Copyright (c) 2026 Mommy Kyu`) — old text had a corrupted warranty clause
 - [x] Update README license section: removed "All Rights Reserved", added fork attribution + MIT usage notice for the original owner
+- [x] Dependency audit (upstream account deleted): removed npm-deprecated `fluent-ffmpeg` (replaced with direct `ffmpeg` CLI spawn in `lib/exif.js`, with timeout + maxBuffer hardening) and `string-similarity` (deprecated, unused); removed unused/vulnerable `file-type`, `moment-timezone`, `syntax-error`, `jimp`; bumped `cheerio` 1.2.0, `baileys` 6.7.24, `axios` 1.22.0, `next` 16.5.1, `react` 19.3.1, `ioredis` 5.11.1, `pino` 9.14.0
+- [x] Add npm `overrides` pinning patched transitive versions (`minimatch ^3.1.5` ReDoS fix, `css-what ^8.1.0`, `css-select ^7.0.0`) — `npm audit` clean
+- [x] Fix dead upstream pointer: `core/updater.js` update-check now targets `Hanzet22/Cailin-Asistent-mod` (upstream repo/account deleted)
+- [x] Remove all dead `RynnStecu` links from README (badges, clone command, license section); attribution kept as plain text
 
 ## Remaining / Next Steps
 - [ ] Copy `.env.example` to `.env` and populate production secrets (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `SESSION_SECRET`, `OWNER_NUMBERS`, `TRUST_PROXY`)

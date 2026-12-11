@@ -5,7 +5,7 @@
 
   [![Next.js](https://img.shields.io/badge/Next.js-16.x-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
   [![Baileys](https://img.shields.io/badge/Baileys-ESM-blueviolet?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
-  [![Style](https://img.shields.io/badge/Style-Neobrutalism-FF6B6B?style=for-the-badge)](https://github.com/RynnStecu/Cailin-Asistent)
+  [![Style](https://img.shields.io/badge/Style-Neobrutalism-FF6B6B?style=for-the-badge)](https://github.com/Hanzet22/Cailin-Asistent-mod)
   [![Node.js](https://img.shields.io/badge/Node.js-v24%2B_LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
   [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -138,15 +138,16 @@
 - **Node.js**: `v24.x+` *(Direkomendasikan Node 24 LTS)*
 - **NPM / PNPM / Yarn**
 - **Git CLI**
+- **ffmpeg** *(diperlukan untuk konversi sticker webp — dipanggil langsung sebagai binary)*
 - **Environment Variables** *(Wajib untuk keamanan)*: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `OWNER_NUMBERS`, `KYZZ_API_KEY`, `TERMAI_API_KEY`
 
 ### 2. Clone Repository & Install Dependencies
 ```bash
 # Clone repository
-git clone https://github.com/RynnStecu/Cailin-Asistent.git
+git clone https://github.com/Hanzet22/Cailin-Asistent-mod.git
 
 # Masuk ke direktori
-cd Cailin-Asistent
+cd Cailin-Asistent-mod
 
 # Install dependensi
 npm install
@@ -220,9 +221,9 @@ flowchart LR
 
 Project ini dilisensikan di bawah **MIT License** — teks lengkap ada di [LICENSE](LICENSE).
 
-Project ini merupakan modifikasi (fork) dari [Cailin-Asistent](https://github.com/RynnStecu/Cailin-Asistent) yang dibuat oleh **Mommy Kyu**.
+Project ini merupakan modifikasi (fork) dari **Cailin-Asistent** yang dibuat oleh **Mommy Kyu**. (Repository, akun GitHub, dan portofolio aslinya sudah dihapus oleh pemiliknya — atribusi tetap dipertahankan sebagai bentuk penghormatan.)
 
-* **Pemilik & Developer Asli**: [Mommy Kyu](https://github.com/RynnStecu)
+* **Pemilik & Developer Asli**: Mommy Kyu *(akun GitHub asli sudah dihapus)*
 * **Core Engine**: Baileys ESM & Next.js App Router
 * **UI Style System**: Neobrutalism Design
 
@@ -236,10 +237,10 @@ MIT License — Copyright (c) 2026 Mommy Kyu
 >
 > 1. **Wajib menyertakan** copyright notice dan permission notice asli — `Copyright (c) 2026 Mommy Kyu` — di semua salinan atau bagian substansial dari software ini (sesuai ketentuan MIT License).
 > 2. **Dilarang menghapus atau mengganti atribusi** kepada developer asli di README, header source code, atau halaman repository.
-> 3. Jika **Owner asli** menghadirkan dirinya dan meminta klarifikasi terkait penggunaan lisensi/karya ini, seluruh hak lisensi tetap merujuk pada pemilik asli — silakan koordinasikan melalui repository asli [RynnStecu/Cailin-Asistent](https://github.com/RynnStecu/Cailin-Asistent).
+> 3. Jika **Owner asli** menghadirkan dirinya dan meminta klarifikasi terkait penggunaan lisensi/karya ini, seluruh hak lisensi tetap merujuk pada pemilik asli — koordinasi dapat dilakukan melalui repository ini (repository asli sudah dihapus oleh pemiliknya).
 >
 > Penggunaan tanpa menyertakan notice lisensi di atas merupakan pelanggaran terhadap MIT License.
 
 <div align="center">
-  <sub>Built with ❤️ and passion by <a href="https://github.com/RynnStecu">Mommy Kyu</a></sub>
+  <sub>Built with ❤️ and passion by Mommy Kyu</sub>
 </div>
