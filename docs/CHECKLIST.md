@@ -17,6 +17,9 @@
 - [x] Gate `X-Forwarded-For`/`X-Real-IP` behind `TRUST_PROXY=true` in `getClientIp()`
 - [x] Re-validate every redirect hop in `safeFetch()` (redirect-SSRF) and block IPv6/CGNAT/mapped-IP ranges in `validateExternalUrl()`
 - [x] Full security system review documented in `docs/SECURITY_REVIEW.md`
+- [x] Sweep repo for residual NSFW/hentai/18+/gore content — verified clean (only the `isNsfwInput` protection functions in `core/security.js`, `core/handler.js`, and scrape plugins remain; those are the blocklist, not features)
+- [x] Replace `LICENSE` with the canonical MIT License text (`Copyright (c) 2026 Mommy Kyu`) — old text had a corrupted warranty clause
+- [x] Update README license section: removed "All Rights Reserved", added fork attribution + MIT usage notice for the original owner
 
 ## Remaining / Next Steps
 - [ ] Copy `.env.example` to `.env` and populate production secrets (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `SESSION_SECRET`, `OWNER_NUMBERS`, `TRUST_PROXY`)

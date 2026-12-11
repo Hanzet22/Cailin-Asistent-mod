@@ -12,6 +12,7 @@ All core cleanup, security hardening, Node 24 LTS upgrade, self-hosted fonts, an
 | **Tasks 10 & 6: Scrape Hardening & `.env.example`** | Hardened `plugins/tools/{axiosget,axiospost,webscrape,ssweb}.js` & `lib/mediafire.js` (SSRF, `robots.txt`, timeout, size cap); added `.env.example` | `c836bad` | Done |
 | **Tasks 7 & 8: Self-Hosted Fonts & No 3rd-Party** | Uploaded `MonaspaceArgon-{Regular,Bold}.otf` to `public/fonts/`; removed Google Fonts from `app/layout.js` & `app/globals.css` | `9852cf2` | Done |
 | **Tasks 4 & 5: WebUI & Rust Phase A Scaffold** | Created `webui/` (Astro + Vue 3 + Tailwind + CSS Houdini + TS) & `rust-core/` (`wasm-bindgen` crate) while keeping Next.js `app/` intact | `dcc74c5` | Done |
+| **License Normalization & NSFW Sweep** | Replaced `LICENSE` with canonical MIT text; README license section rewritten (no "All Rights Reserved", owner attribution + MIT usage notice); repo-wide NSFW sweep verified clean (protection-only code) | this PR | Done |
 | **Security Tests & Redis Rate Limiter** | Added `tests/security.test.js` (28 tests, Node built-in runner, `npm test`); wired `REDIS_URL` (ioredis) with in-memory fallback + bucket pruning; gated proxy headers behind `TRUST_PROXY`; redirect re-validation in `safeFetch()`; blocked IPv6/CGNAT/mapped ranges in `validateExternalUrl()`; full review in `docs/SECURITY_REVIEW.md` | this PR | Done |
 
 ---
