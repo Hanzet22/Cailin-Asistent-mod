@@ -216,20 +216,30 @@ flowchart LR
 
 ---
 
-## 📜 Lisensi & Hak Cipta
+## 📜 Lisensi (MIT)
 
-Project ini dibuat dan dikembangkan oleh **Mommy Kyu**.
+Project ini dilisensikan di bawah **MIT License** — teks lengkap ada di [LICENSE](LICENSE).
 
-* **Developer**: [Mommy Kyu](https://github.com/RynnStecu)
+Project ini merupakan modifikasi (fork) dari [Cailin-Asistent](https://github.com/RynnStecu/Cailin-Asistent) yang dibuat oleh **Mommy Kyu**.
+
+* **Pemilik & Developer Asli**: [Mommy Kyu](https://github.com/RynnStecu)
 * **Core Engine**: Baileys ESM & Next.js App Router
 * **UI Style System**: Neobrutalism Design
 
 ```text
-Copyright © 2026 Mommy Kyu. All Rights Reserved.
-Distributed under the MIT License.
+MIT License — Copyright (c) 2026 Mommy Kyu
 ```
+
+> **📢 Notice Penggunaan Lisensi**
+>
+> Project ini menggunakan **MIT License** milik pemilik asli. Anda bebas menggunakan, menyalin, memodifikasi, menggabungkan, menerbitkan, dan mendistribusikan software ini, dengan syarat:
+>
+> 1. **Wajib menyertakan** copyright notice dan permission notice asli — `Copyright (c) 2026 Mommy Kyu` — di semua salinan atau bagian substansial dari software ini (sesuai ketentuan MIT License).
+> 2. **Dilarang menghapus atau mengganti atribusi** kepada developer asli di README, header source code, atau halaman repository.
+> 3. Jika **Owner asli** menghadirkan dirinya dan meminta klarifikasi terkait penggunaan lisensi/karya ini, seluruh hak lisensi tetap merujuk pada pemilik asli — silakan koordinasikan melalui repository asli [RynnStecu/Cailin-Asistent](https://github.com/RynnStecu/Cailin-Asistent).
+>
+> Penggunaan tanpa menyertakan notice lisensi di atas merupakan pelanggaran terhadap MIT License.
 
 <div align="center">
   <sub>Built with ❤️ and passion by <a href="https://github.com/RynnStecu">Mommy Kyu</a></sub>
 </div>
-
