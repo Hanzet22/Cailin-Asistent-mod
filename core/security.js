@@ -32,6 +32,7 @@ const BLOCKED_COMMANDS = new Set([
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 const rateBuckets = new Map();
 const robotsCache = new Map();
+const MAX_BUCKET_KEYS = 50_000;
 
 function getSessionSecret() {
   return process.env.SESSION_SECRET || process.env.CSRF_SECRET || EPHEMERAL_SECRET;
@@ -82,6 +83,50 @@ export function safeRepoPath(baseDir, userPath) {
   return resolvedTarget;
 }
 
+function isPrivateIPv4(ip) {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some((p) => Number.isNaN(p) || p < 0 || p > 255)) return true;
+  const [a, b] = parts;
+  return (
+    a === 0 || a === 10 || a === 127 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254) ||
+    (a === 100 && b >= 64 && b <= 127)
+  );
+}
+
+/**
+ * Expand an IPv6 address (without brackets/zone) into 8 numeric groups.
+ * Returns null when the address cannot be parsed.
+ */
+function expandIPv6(addr) {
+  const [headRaw, tailRaw] = addr.split('::');
+  const head = headRaw ? headRaw.split(':') : [];
+  const tail = addr.includes('::') && tailRaw ? tailRaw.split(':') : [];
+  const fill = 8 - head.length - tail.length;
+  if (fill < 0 || (!addr.includes('::') && head.length !== 8)) return null;
+  const groups = [...head, ...Array(fill).fill('0'), ...tail];
+  const nums = groups.map((g) => parseInt(g, 16));
+  if (nums.length !== 8 || nums.some((n) => Number.isNaN(n))) return null;
+  return nums;
+}
+
+function isBlockedIpv6Host(hostNoBrackets) {
+  const nums = expandIPv6(hostNoBrackets);
+  if (!nums) return false;
+  const isMapped = nums.slice(0, 5).every((n) => n === 0) && nums[5] === 0xffff;
+  if (isMapped) {
+    const v4 = `${nums[6] >> 8}.${nums[6] & 255}.${nums[7] >> 8}.${nums[7] & 255}`;
+    return isPrivateIPv4(v4);
+  }
+  const unspecified = nums.every((n) => n === 0);
+  const loopback = nums.slice(0, 7).every((n) => n === 0) && nums[7] === 1;
+  const uniqueLocal = nums[0] >= 0xfc00 && nums[0] <= 0xfdff; // fc00::/7
+  const linkLocal = nums[0] >= 0xfe80 && nums[0] <= 0xfebf;   // fe80::/10
+  return unspecified || loopback || uniqueLocal || linkLocal;
+}
+
 export function validateExternalUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') {
     return { valid: false, reason: 'URL is required' };
@@ -98,32 +143,40 @@ export function validateExternalUrl(rawUrl) {
   const host = parsed.hostname.toLowerCase();
   if (
     host === 'localhost' ||
-    host === '127.0.0.1' ||
-    host === '::1' ||
-    host === '0.0.0.0' ||
-    host === '169.254.169.254' ||
+    host.endsWith('.localhost') ||
     host.endsWith('.local') ||
     host.endsWith('.internal')
   ) {
     return { valid: false, reason: 'Access to local or internal hosts is blocked' };
   }
-  if (net.isIP(host)) {
-    const parts = host.split('.').map(Number);
-    if (
-      parts[0] === 10 ||
-      parts[0] === 127 ||
-      (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) ||
-      (parts[0] === 192 && parts[1] === 168) ||
-      (parts[0] === 169 && parts[1] === 254)
-    ) {
+
+  // Node may keep the brackets on IPv6 hostnames; strip them for IP checks.
+  const hostNoBrackets = host.replace(/^\[|\]$/g, '');
+  if (net.isIP(hostNoBrackets) === 4) {
+    if (isPrivateIPv4(hostNoBrackets)) {
+      return { valid: false, reason: 'Access to private IP ranges is blocked' };
+    }
+  } else if (net.isIP(hostNoBrackets) === 6) {
+    if (isBlockedIpv6Host(hostNoBrackets)) {
       return { valid: false, reason: 'Access to private IP ranges is blocked' };
     }
   }
+
   return { valid: true, url: parsed.toString() };
+}
+
+function pruneRateBuckets(now) {
+  if (rateBuckets.size <= MAX_BUCKET_KEYS) return;
+  for (const [key, timestamps] of rateBuckets) {
+    const newest = timestamps[timestamps.length - 1];
+    if (!newest || now - newest > 3_600_000) rateBuckets.delete(key);
+    if (rateBuckets.size <= MAX_BUCKET_KEYS / 2) break;
+  }
 }
 
 function checkBucket(key, maxRequests, windowMs) {
   const now = Date.now();
+  pruneRateBuckets(now);
   const timestamps = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
   if (timestamps.length >= maxRequests) {
     const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - timestamps[0])) / 1000));
@@ -134,9 +187,79 @@ function checkBucket(key, maxRequests, windowMs) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
+let redisClient = null;
+let redisInitialized = false;
+
+/**
+ * Lazily initialize the Redis client from REDIS_URL.
+ * Returns null when REDIS_URL is unset, ioredis is unavailable, or the
+ * connection has not reached the "ready" state yet — in all cases the
+ * caller falls back to the in-memory sliding-window backend.
+ */
+async function getRedisClient() {
+  if (redisInitialized) return redisClient;
+  redisInitialized = true;
+  const url = process.env.REDIS_URL;
+  if (!url) return null;
+  try {
+    const mod = await import('ioredis');
+    const Redis = mod.default || mod;
+    const client = new Redis(url, {
+      connectTimeout: 3000,
+      maxRetriesPerRequest: 2,
+      enableOfflineQueue: false,
+      retryStrategy: (times) => (times > 3 ? null : Math.min(times * 500, 2000)),
+    });
+    // Prevent an unhandled 'error' event from crashing the process; the
+    // rate limiter falls back to in-memory while Redis is unavailable.
+    client.on('error', () => {});
+    redisClient = client;
+  } catch {
+    redisClient = null;
+  }
+  return redisClient;
+}
+
+/**
+ * Sliding-window rate limit backed by a Redis sorted set.
+ * Returns null on any error so the caller can fall back to in-memory.
+ */
+async function redisCheckBucket(client, key, maxRequests, windowMs) {
+  const now = Date.now();
+  const zkey = `cailin:rl:${key}`;
+  const windowStart = now - windowMs;
+  try {
+    const res = await client
+      .multi()
+      .zremrangebyscore(zkey, '-inf', `(${windowStart}`)
+      .zcard(zkey)
+      .zrange(zkey, 0, 0, 'WITHSCORES')
+      .exec();
+    if (!res || res.some((r) => !Array.isArray(r) || r[0])) return null;
+    const count = Number(res[1][1]) || 0;
+    const oldest = res[2][1] && res[2][1].length ? Number(res[2][1][1]) : null;
+    if (count >= maxRequests) {
+      const retryAfterSec = oldest
+        ? Math.max(1, Math.ceil((oldest + windowMs - now) / 1000))
+        : 1;
+      return { allowed: false, retryAfterSec };
+    }
+    const member = `${now}:${crypto.randomBytes(8).toString('hex')}`;
+    await client
+      .multi()
+      .zadd(zkey, String(now), member)
+      .pexpire(zkey, windowMs + 1000)
+      .exec();
+    return { allowed: true, retryAfterSec: 0 };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Multi-dimensional rate limiter (per-user, per-command, per-IP).
- * Supports optional Redis via REDIS_URL (with in-memory sliding-window fallback).
+ * Uses Redis (REDIS_URL) when available for distributed/multi-instance
+ * deployments, with an in-memory sliding-window fallback.
  */
 export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
   const opts = typeof targetOrOpts === 'string'
@@ -148,8 +271,19 @@ export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
   const maxCmd = Number(opts.maxCmdRequests || process.env.RATE_LIMIT_CMD_MAX || 5);
   const maxIp = Number(opts.maxIpRequests || process.env.RATE_LIMIT_IP_MAX || 30);
 
+  const redis = await getRedisClient();
+  const redisReady = redis && redis.status === 'ready';
+
+  async function bucket(key, maxRequests, effectiveWindowMs) {
+    if (redisReady) {
+      const res = await redisCheckBucket(redis, key, maxRequests, effectiveWindowMs);
+      if (res) return res;
+    }
+    return checkBucket(key, maxRequests, effectiveWindowMs);
+  }
+
   if (opts.userId) {
-    const res = checkBucket(`u:${opts.userId}`, maxUser, windowMs);
+    const res = await bucket(`u:${opts.userId}`, maxUser, windowMs);
     if (!res.allowed) {
       logSecurityAbuse('RATE_LIMIT_USER', `user=${opts.userId} retry=${res.retryAfterSec}s`);
       return { ...res, dimension: 'user' };
@@ -157,7 +291,7 @@ export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
   }
 
   if (opts.userId && opts.command) {
-    const res = checkBucket(`c:${opts.userId}:${opts.command.toLowerCase()}`, maxCmd, windowMs);
+    const res = await bucket(`c:${opts.userId}:${opts.command.toLowerCase()}`, maxCmd, windowMs);
     if (!res.allowed) {
       logSecurityAbuse('RATE_LIMIT_CMD', `user=${opts.userId} cmd=${opts.command} retry=${res.retryAfterSec}s`);
       return { ...res, dimension: 'command' };
@@ -165,7 +299,7 @@ export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
   }
 
   if (opts.ip) {
-    const res = checkBucket(`ip:${opts.ip}`, maxIp, Math.max(windowMs, 60_000));
+    const res = await bucket(`ip:${opts.ip}`, maxIp, Math.max(windowMs, 60_000));
     if (!res.allowed) {
       logSecurityAbuse('RATE_LIMIT_IP', `ip=${opts.ip} retry=${res.retryAfterSec}s`);
       return { ...res, dimension: 'ip' };
@@ -176,9 +310,15 @@ export async function checkRateLimit(targetOrOpts, legacyOpts = {}) {
 }
 
 export function getClientIp(request) {
-  const fwd = request?.headers?.get?.('x-forwarded-for');
-  if (fwd) return fwd.split(',')[0].trim();
-  return request?.headers?.get?.('x-real-ip') || '127.0.0.1';
+  // Only honor proxy headers when explicitly running behind a trusted proxy.
+  // Otherwise X-Forwarded-For / X-Real-IP are client-spoofable and would let
+  // attackers bypass per-IP rate limiting or poison abuse logs.
+  if (process.env.TRUST_PROXY === 'true') {
+    const fwd = request?.headers?.get?.('x-forwarded-for');
+    if (fwd) return fwd.split(',')[0].trim();
+    return request?.headers?.get?.('x-real-ip') || '127.0.0.1';
+  }
+  return request?.ip || request?.socket?.remoteAddress || '127.0.0.1';
 }
 
 export function createAdminSessionToken(email) {
@@ -260,8 +400,24 @@ export async function safeFetch(rawUrl, options = {}) {
   const allowedByRobots = await checkRobotsTxt(check.url);
   if (!allowedByRobots) throw new Error('Blocked by target robots.txt');
   const timeout = Number(process.env.SCRAPE_TIMEOUT_MS || 10000);
-  return fetch(check.url, {
-    ...options,
-    signal: options.signal || AbortSignal.timeout(timeout),
-  });
+  // Follow redirects manually and re-validate every hop so a redirect
+  // cannot be used to bypass the SSRF checks (DNS-rebinding / redirect SSRF).
+  let currentUrl = check.url;
+  for (let hop = 0; hop < 4; hop++) {
+    const hopCheck = validateExternalUrl(currentUrl);
+    if (!hopCheck.valid) throw new Error(`Redirect blocked: ${hopCheck.reason}`);
+    const response = await fetch(hopCheck.url, {
+      ...options,
+      redirect: 'manual',
+      signal: options.signal || AbortSignal.timeout(timeout),
+    });
+    if ([301, 302, 303, 307, 308].includes(response.status) && response.headers.get('location')) {
+      const nextUrl = new URL(response.headers.get('location'), hopCheck.url).toString();
+      try { await response.body?.cancel(); } catch { /* socket cleanup */ }
+      currentUrl = nextUrl;
+      continue;
+    }
+    return response;
+  }
+  throw new Error('Too many redirects');
 }
