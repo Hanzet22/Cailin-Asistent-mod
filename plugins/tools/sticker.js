@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -18,11 +18,8 @@
 import axios from "axios";
 import fs from "fs";
 import path from "path";
-import { promisify } from "util";
 import { writeExifImg, writeExifVid } from "../../lib/exif.js";
 import { simpleQuoted } from '../../lib/fakeQuoted.js';
-
-const execAsync = promisify(exec);
 
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       try {
