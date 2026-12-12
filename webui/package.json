@@ -1,21 +1,31 @@
 {
-  "name": "cailin-webui",
-  "version": "0.1.0",
+  "name": "ministeragent-webui",
+  "version": "2.1.0",
+  "description": "MinisterAgent WebUI — Astro 7 + Vue + React + Tailwind 4 + Houdini + Rust WASM helpers",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --port 4321",
+    "dev": "astro dev --port 3000",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview --port 3000",
+    "start": "node ./dist/server/entry.mjs",
+    "check": "astro check",
+    "build:wasm": "wasm-pack build ../rust-core --target web --out-dir public/wasm --out-name ministeragent_rust_core"
   },
   "dependencies": {
-    "@astrojs/tailwind": "^6.0.0",
-    "@astrojs/vue": "^5.0.0",
-    "astro": "^5.5.0",
-    "tailwindcss": "^3.4.17",
-    "vue": "^3.5.13"
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/vue": "^7.1.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "typescript": "^5.8.2"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
   }
 }

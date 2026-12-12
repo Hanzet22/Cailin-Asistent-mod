@@ -1,11 +1,11 @@
 <div align="center">
 
-  # 🎀 CAILIN ASSISTANT v2.0.0
+  # 🎀 MINISTERAGENT v2.1.0
   ### ⚡ Next-Gen Web & WhatsApp Bot Engine ⚡
 
-  [![Next.js](https://img.shields.io/badge/Next.js-16.x-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+  [![Astro](https://img.shields.io/badge/Astro-7.x-purple?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
   [![Baileys](https://img.shields.io/badge/Baileys-ESM-blueviolet?style=for-the-badge&logo=whatsapp&logoColor=white)](https://github.com/WhiskeySockets/Baileys)
-  [![Style](https://img.shields.io/badge/Style-Neobrutalism-FF6B6B?style=for-the-badge)](https://github.com/RynnStecu/Cailin-Asistent)
+  [![Style](https://img.shields.io/badge/Style-Neobrutalism-FF6B6B?style=for-the-badge)](https://github.com/Hanzet22/ministerAgent)
   [![Node.js](https://img.shields.io/badge/Node.js-v24%2B_LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
   [![License](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
@@ -33,7 +33,7 @@
 ## 🛠️ Tech Stack & Teknologi
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/Astro-7C3AED?style=for-the-badge&logo=astro&logoColor=white" alt="Astro" />
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
@@ -47,7 +47,7 @@
 
 | Komponen | Teknologi / Library | Deskripsi |
 | :--- | :--- | :--- |
-| **Frontend Framework** | `Next.js 16 (App Router)` & `React 19` | Dashboard web interaktif dan SSR/Serverless API Endpoints |
+| **Frontend Framework** | `Astro 7 (SSR Node Adapter)` & `Vue 3` + `React 19` islands | Dashboard web interaktif, SSR API endpoints, Tailwind 4 + CSS Houdini |
 | **Bot Engine Core** | `@whiskeysockets/baileys` (ESM) | Library WhatsApp Multi-Device Protocol socket handler |
 | **Styling System** | `Vanilla CSS` + `Neobrutalism Design System` | Tampilan retro-futuristik berkecepatan tinggi & responsif |
 | **Runtime & Environment** | `Node.js v24+ LTS` | Server runtime pendukung Dual Engine Launcher (`start-all.js`) |
@@ -102,7 +102,7 @@
 
 ```text
 📦 Cailin-Asistent
- ├── 📁 app/                    # 🌐 Web Dashboard Next.js (App Router)
+ ├── 📁 webui/                   # 🌐 WebUI Astro 7 (Vue + React + Tailwind 4 + Rust bridge)
  │   ├── 📁 api/                # ⚡ Serverless API Endpoints (Account, Status, Logs, Cmds)
  │   ├── 📄 globals.css         # 🎨 Neobrutalism Design System CSS
  │   ├── 📄 layout.js           # 🧱 Root Layout & Custom Metadata
@@ -124,7 +124,7 @@
  │   ├── 📁 tools/              # 🔧 Image Editor, Turnstile, Web Scraper
  │   └── 📁 owner/              # 👑 Owner Control & System Settings
  ├── 📄 index.js                # 🚀 Primary Baileys Engine Entrypoint
- ├── 📄 start-all.js            # 🔀 Dual Engine Launcher (Next.js + Bot)
+ ├── 📄 start-all.js            # 🔀 Dual Engine Launcher (Astro WebUI + Bot)
  └── 📄 package.json            # 📦 Dependencies & Script Runner
 ```
 
@@ -138,15 +138,16 @@
 - **Node.js**: `v24.x+` *(Direkomendasikan Node 24 LTS)*
 - **NPM / PNPM / Yarn**
 - **Git CLI**
+- **ffmpeg** *(diperlukan untuk konversi sticker webp — dipanggil langsung sebagai binary)*
 - **Environment Variables** *(Wajib untuk keamanan)*: `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `OWNER_NUMBERS`, `KYZZ_API_KEY`, `TERMAI_API_KEY`
 
 ### 2. Clone Repository & Install Dependencies
 ```bash
 # Clone repository
-git clone https://github.com/RynnStecu/Cailin-Asistent.git
+git clone https://github.com/Hanzet22/ministerAgent.git
 
 # Masuk ke direktori
-cd Cailin-Asistent
+cd ministerAgent
 
 # Install dependensi
 npm install
@@ -161,7 +162,7 @@ Jika Anda menggunakan **Cloudflare Tunnel**, buat file `data/config_overrides.js
 ```
 
 ### 4. Jalankan Dual Engine Launcher
-Jalankan Website Next.js *(Port 3000)* dan Engine WhatsApp Bot secara bersamaan:
+Jalankan Website Astro WebUI *(Port 3000)* dan Engine WhatsApp Bot secara bersamaan:
 
 ```bash
 # Mode Production (Rekomendasi)
@@ -178,7 +179,7 @@ node start-all.js
 
 ---
 
-## 📲 Menghubungkan WhatsApp
+## 📲 Menghubingkan WhatsApp
 
 ```mermaid
 flowchart LR
@@ -197,7 +198,7 @@ flowchart LR
    - Pilih **Pengaturan** ➔ **Perangkat Tertaut** ➔ **Tautkan Perangkat**.
    - Pilih **Tautkan dengan nomor telepon saja**.
    - Masukkan **8-Digit Kode** yang tampil di Web Dashboard.
-6. 🎉 **Selesai!** Bot Cailin Assistant siap digunakan.
+6. 🎉 **Selesai!** Bot MinisterAgent siap digunakan.
 
 <br />
 
@@ -216,20 +217,40 @@ flowchart LR
 
 ---
 
-## 📜 Lisensi & Hak Cipta
+## 📜 Lisensi (MIT)
 
-Project ini dibuat dan dikembangkan oleh **Mommy Kyu**.
+Project ini dilisensikan di bawah **MIT License** — teks lengkap ada di [LICENSE](LICENSE).
 
-* **Developer**: [Mommy Kyu](https://github.com/RynnStecu)
-* **Core Engine**: Baileys ESM & Next.js App Router
+Project ini merupakan modifikasi (fork) dari **Cailin-Asistent** yang dibuat oleh **Mommy Kyu**. (Repository, akun GitHub, dan portofolio aslinya sudah dihapus oleh pemiliknya — atribusi tetap dipertahankan sebagai bentuk penghormatan.)
+
+* **Pemilik & Developer Asli**: Mommy Kyu *(akun GitHub asli sudah dihapus)*
+* **Core Engine**: Baileys ESM & Astro 7 SSR WebUI
 * **UI Style System**: Neobrutalism Design
 
 ```text
-Copyright © 2026 Mommy Kyu. All Rights Reserved.
-Distributed under the MIT License.
+MIT License — Copyright (c) 2026 Mommy Kyu
 ```
 
-<div align="center">
-  <sub>Built with ❤️ and passion by <a href="https://github.com/RynnStecu">Mommy Kyu</a></sub>
-</div>
+> **📢 Notice Penggunaan Lisensi**
+>
+> Project ini menggunakan **MIT License** milik pemilik asli. Anda bebas menggunakan, menyalin, memodifikasi, menggabungkan, menerbitkan, dan mendistribusikan software ini, dengan syarat:
+>
+> 1. **Wajib menyertakan** copyright notice dan permission notice asli — `Copyright (c) 2026 Mommy Kyu` — di semua salinan atau bagian substansial dari software ini (sesuai ketentuan MIT License).
+> 2. **Dilarang menghapus atau mengganti atribusi** kepada developer asli di README, header source code, atau halaman repository.
+> 3. Jika **Owner asli** menghadirkan dirinya dan meminta klarifikasi terkait penggunaan lisensi/karya ini, seluruh hak lisensi tetap merujuk pada pemilik asli — koordinasi dapat dilakukan melalui repository ini (repository asli sudah dihapus oleh pemiliknya).
+>
+> Penggunaan tanpa menyertakan notice lisensi di atas merupakan pelanggaran terhadap MIT License.
 
+---
+
+## 👥 Kontributor
+
+| Kontributor | Peran |
+| :--- | :--- |
+| **Mommy Kyu** *(original)* | Developer asli Cailin-Asistent — project ini merupakan fork dari karyanya |
+| **[Hanzet22](https://github.com/Hanzet22)** | Maintainer & pengembang aktif fork ini |
+| **ZCode** *(AI Assistant)* | Audit keamanan, test suite (28 tests), pembersihan konten & lisensi, purge paket deprecated, upgrade Baileys v7 + seluruh dependensi |
+
+<div align="center">
+  <sub>Built with ❤️ and passion by Mommy Kyu · maintained by Hanzet22</sub>
+</div>

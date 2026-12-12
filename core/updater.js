@@ -24,7 +24,10 @@ const execFileAsync = util.promisify(execFile);
 
 export async function checkGitHubUpdate() {
   try {
-    const repo = 'RynnStecu/Cailin-Asistent';
+    // The original upstream repository (RynnStecu/Cailin-Asistent) has been
+    // deleted by its owner along with the account, so update checks now point
+    // to this maintained fork instead.
+    const repo = 'Hanzet22/Cailin-Asistent-mod';
     const currentVersion = global.version || '2.0.0';
 
     

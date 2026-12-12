@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -20,6 +20,7 @@ import path from 'path';
 import { pathToFileURL } from 'url';
 import chokidar from 'chokidar';
 import chalk from 'chalk';
+import { containsForbiddenCode } from './security.js';
 
 export class CommandLoader {
   constructor(opts = {}) {
@@ -84,6 +85,19 @@ export class CommandLoader {
   async loadPlugin(filePath) {
     filePath = path.resolve(filePath);
     try {
+      // Load-time security guard: reject any plugin whose source contains
+      // dynamic code-execution constructs (eval / new Function / vm) BEFORE
+      // it is imported. Even if a rogue or compromised file lands in the
+      // plugins directory, it can never run eval against the bot process.
+      const forbidden = containsForbiddenCode(fs.readFileSync(filePath, 'utf8'));
+      if (forbidden) {
+        this.logger.error(chalk.red(
+          `[🛡️ SECURITY] Plugin DITOLAK: ${path.relative(this.pluginsDir, filePath)} — ` +
+          `memuat dynamic code execution (${forbidden}). Hapus kode tersebut untuk mengaktifkan plugin ini.`,
+        ));
+        return;
+      }
+
       const mod = await this._importFresh(filePath);
       const exported = mod?.default ?? mod;
 
