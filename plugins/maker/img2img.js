@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -40,13 +40,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
         let prompt = ctx.query;
         if (!prompt) {
           return ctx.reply(
-            `❌ Gunakan salah satu cara berikut:
-• *.putihkan*
-• *.hitamkan*
-• *.hijaukan*
-
-Atau prompt bebas:
-• *.img2img ubah warna menjadi merah metalik*`
+            `❌ Gunakan salah satu cara berikut:\n• *.putihkan*\n• *.hitamkan*\n• *.hijaukan*\n\nAtau prompt bebas:\n• *.img2img ubah warna menjadi merah metalik*`
           );
         }
         

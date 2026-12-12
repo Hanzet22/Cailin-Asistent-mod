@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -33,12 +33,9 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
 
     if (media) {
       const stream = await downloadContentFromMessage(media, "image");
-      let chunks = [];
-      for await (const chunk of stream) chunks.push(chunk);
-      const buffer = Buffer.concat(chunks);
+      let buffer = Buffer.alloc(0);
+      for await (const chunk of stream) buffer = Buffer.concat([buffer, chunk]);
       avatarUrl = await uploadCatbox(buffer).catch(() => "");
-    } else {
-      avatarUrl = await kyu.profilePictureUrl(ctx.sender, "image").catch(() => "https://files.catbox.moe/14nuzw.jpg");
     }
 
     const apiKey = global.kyzzKey || global.APIKeys?.['https://api.kyzzz.eu.cc'] || '';
