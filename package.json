@@ -1,43 +1,47 @@
 {
-  "name": "cailin-jadi-bot",
-  "version": "2.0.0",
-  "description": "WhatsApp Bot & Next.js Web Dashboard Assistant",
+  "name": "ministeragent",
+  "version": "2.1.0",
+  "description": "WhatsApp Bot & Astro 7 Web Dashboard Assistant (MinisterAgent WebUI)",
   "main": "index.js",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
   },
+  "author": {
+    "name": "Mommy Kyu"
+  },
+  "contributors": [
+    {
+      "name": "Hanzet22",
+      "url": "https://github.com/Hanzet22"
+    },
+    {
+      "name": "ZCode",
+      "url": "https://github.com/Hanzet22/ministerAgent"
+    }
+  ],
   "scripts": {
     "start": "node start-all.js",
-    "build": "next build",
+    "build": "npm --prefix webui run build",
     "bot": "node index.js",
-    "dev": "next dev -p 3000",
-    "web": "next dev -p 3000",
-    "web:build": "next build",
-    "web:start": "next start -p 3000",
+    "dev": "npm --prefix webui run dev",
+    "web": "npm --prefix webui run dev",
+    "web:build": "npm --prefix webui run build",
+    "web:start": "node webui/dist/server/entry.mjs",
     "test": "node --test \"tests/*.test.js\""
   },
   "dependencies": {
     "@hapi/boom": "^10.0.1",
-    "@whiskeysockets/baileys": "^6.7.24",
+    "@whiskeysockets/baileys": "^7.2.0",
     "axios": "^1.22.0",
-    "chalk": "^5.6.2",
+    "chalk": "^6.0.1",
     "cheerio": "^1.2.0",
-    "chokidar": "^4.0.3",
+    "chokidar": "^6.0.1",
     "form-data": "^4.0.7",
-    "ioredis": "^5.11.1",
-    "lucide-react": "^1.90.0",
-    "next": "^16.5.1",
+    "ioredis": "^6.1.1",
     "node-webpmux": "^3.2.1",
-    "pino": "^9.14.0",
-    "qrcode-terminal": "^0.12.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
+    "pino": "^10.2.0",
     "yt-search": "^2.13.1"
-  },
-  "devDependencies": {
-    "javascript-obfuscator": "^5.5.0",
-    "nodemon": "^3.0.0"
   },
   "overrides": {
     "minimatch@<=3.1.3": "^3.1.5",
