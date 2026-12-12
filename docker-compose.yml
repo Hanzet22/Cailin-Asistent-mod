@@ -1,11 +1,11 @@
 version: '3.8'
 
 services:
-  cailin-bot:
+  ministeragent-bot:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: cailin-assistant
+    container_name: ministeragent
     restart: always
     ports:
       - "3000:3000"

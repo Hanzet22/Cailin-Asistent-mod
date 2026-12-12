@@ -5,22 +5,29 @@ import chalk from 'chalk';
 import './core/config.js';
 
 console.clear();
-console.log(chalk.bold.green('\n  ✨ CAILIN ASSISTANT v2.0.0 — WEB & BOT ENGINE  '));
+console.log(chalk.bold.green('\n  ✨ MINISTERAGENT v2.1.0 — WEB & BOT ENGINE  '));
 console.log(chalk.gray('  -----------------------------------------------'));
-console.log(chalk.dim('  • Baileys ESM Engine  | Next.js App Router'));
+console.log(chalk.dim('  • Baileys ESM Engine  | Astro 7 SSR (Vue + React + Tailwind 4)'));
 console.log(chalk.dim('  • Multi-Session Bot   | Live Dashboard Web'));
 console.log(chalk.gray('  -----------------------------------------------\n'));
 
-const isBuilt = fs.existsSync(path.join(process.cwd(), '.next'));
-const webCmd = isBuilt ? ['next', 'start', '-p', '3000'] : ['next', 'dev', '-p', '3000'];
-
+const webEntry = path.join(process.cwd(), 'webui', 'dist', 'server', 'entry.mjs');
+const isBuilt = fs.existsSync(webEntry);
 console.log(chalk.bold.cyan(`[1/2] 🌐 Web Interface (Port 3000) [${isBuilt ? 'Production' : 'Development'}]`));
 
-const webProcess = spawn('npx', webCmd, {
-  cwd: process.cwd(),
-  stdio: 'inherit',
-  shell: true
-});
+const webProcess = isBuilt
+  ? spawn('node', [webEntry], {
+      cwd: process.cwd(),
+      stdio: 'inherit',
+      shell: true,
+      env: { ...process.env, PORT: '3000', HOST: '0.0.0.0' },
+    })
+  : spawn('npm', ['run', '--prefix', 'webui', 'dev'], {
+      cwd: process.cwd(),
+      stdio: 'inherit',
+      shell: true,
+      env: { ...process.env, PORT: '3000' },
+    });
 
 const cfToken = process.env.CLOUDFLARED_TOKEN || global.cloudflaredToken;
 

@@ -1,8 +1,8 @@
 [package]
-name = "cailin-rust-core"
+name = "ministeragent-rust-core"
 version = "0.1.0"
 edition = "2021"
-description = "Phase A Rust security, URL validation, and WebUI WASM helpers for Cailin Assistant"
+description = "Phase A Rust security, URL validation, and WebUI WASM helpers for MinisterAgent"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

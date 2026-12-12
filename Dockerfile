@@ -29,8 +29,9 @@ RUN npm ci --only=production
 # Copy source code
 COPY . .
 
-# Build Next.js Web App
-RUN npm run build || true
+# Build MinisterAgent WebUI (Astro 7 SSR) — see webui/Dockerfile for a
+# standalone webui-only image.
+RUN npm --prefix webui ci --no-audit --no-fund && npm --prefix webui run build
 
 # Expose port
 EXPOSE 3000

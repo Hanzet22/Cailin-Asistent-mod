@@ -3,3 +3,6 @@
 !.env.example
 node_modules/
 .next/
+node_modules/
+dist/
+.astro/
