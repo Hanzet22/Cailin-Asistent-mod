@@ -77,7 +77,7 @@ global.activeSessions = global.activeSessions || new Map();
   console.log(chalk.whiteBright(' ╭──────────────────────────────────────────────────╮'));
   console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Developer Asli : ') + chalk.yellow('Mommy Kyu'));
   console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Maintainer     : ') + chalk.blueBright('github.com/Hanzet22'));
-  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Repository     : ') + chalk.magenta('github.com/Hanzet22/ministerAgent'));
+  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Repository     : ') + chalk.magenta('github.com/Hanzet22/Cailin-Asistent-mod'));
   console.log(chalk.whiteBright(' ╰──────────────────────────────────────────────────╯\n'));
   console.log(chalk.bgGreen.black(' DONE ') + chalk.green(` ${total} commands loaded successfully.\n`));
 
