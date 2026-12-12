@@ -25,7 +25,6 @@ import { contactQuoted, simpleQuoted } from '../../lib/fakeQuoted.js';
 
 
 
-
 let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
       if (!ctx.args.length) return ctx.reply("❌ Masukkan kata kunci.\nContoh: .yts ultraman");
       
