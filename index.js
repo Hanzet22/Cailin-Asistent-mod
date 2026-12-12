@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -17,7 +17,6 @@
 
 import readline from 'readline';
 import pino from 'pino';
-import qrcode from 'qrcode-terminal';
 import {
   makeWASocket,
   makeCacheableSignalKeyStore,
@@ -76,10 +75,9 @@ global.activeSessions = global.activeSessions || new Map();
                            ⠉⠛⠓⠒⠚⠋              `));
 
   console.log(chalk.whiteBright(' ╭──────────────────────────────────────────────────╮'));
-  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Developer  : ') + chalk.yellow('Mommy Kyu'));
-  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Telegram   : ') + chalk.blueBright('t.me/kyuugperawan'));
-  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Website    : ') + chalk.magenta('https://api.kyzzz.eu.cc'));
-  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('WhatsApp   : ') + chalk.greenBright('https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D'));
+  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Developer Asli : ') + chalk.yellow('Mommy Kyu'));
+  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Maintainer     : ') + chalk.blueBright('github.com/Hanzet22'));
+  console.log(chalk.whiteBright(' │ ') + chalk.cyanBright('Repository     : ') + chalk.magenta('github.com/Hanzet22/ministerAgent'));
   console.log(chalk.whiteBright(' ╰──────────────────────────────────────────────────╯\n'));
   console.log(chalk.bgGreen.black(' DONE ') + chalk.green(` ${total} commands loaded successfully.\n`));
 
@@ -122,7 +120,8 @@ global.activeSessions = global.activeSessions || new Map();
     const { state, saveCreds } = await useMultiFileAuthState(sessionDir);
 
     const kyu = makeWASocket({
-      printQRInTerminal: false,
+      autoConnect: false,
+      reconnect: false,
       auth: state,
       version,
       browser: Browsers.ubuntu('Chrome'),
@@ -144,39 +143,6 @@ global.activeSessions = global.activeSessions || new Map();
     
     global.activeSessions.set(sessionName, kyu);
     makeHelper(kyu);
-
-    
-    if (!kyu.authState.creds.registered) {
-      const rawNum = targetPhone || (global.botNumber && global.botNumber.replace(/[^0-9]/g, '').length >= 9 ? global.botNumber : null);
-      if (rawNum) {
-        let phoneNumber = rawNum.replace(/[^0-9]/g, '');
-        if (phoneNumber.startsWith('0')) {
-          phoneNumber = '62' + phoneNumber.slice(1);
-        }
-        await new Promise(r => setTimeout(r, 3000));
-
-        let rawCode;
-        try {
-          rawCode = await kyu.requestPairingCode(phoneNumber);
-        } catch (err) {
-          const fullErr = err.stack || err.message || String(err);
-          console.error(chalk.redBright(`[!] - Pairing Error Full Sesi [${sessionName}]:`), fullErr);
-          addBotLog('PAIRING_ERROR', `Pairing error sesi [${sessionName}] (+${phoneNumber}): ${err.message || String(err)} | Stack: ${err.stack || 'No stack'}`);
-        }
-
-        const pair = rawCode && rawCode.length === 8 
-          ? `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
-          : rawCode;
-
-        if (pair) {
-          console.log(chalk.white.bold(`[✓] - Code [${sessionName}]`) + ' : ' + chalk.green.bold(pair.toUpperCase()) + ' | Phone: +' + phoneNumber);
-          addBotLog('PAIRING', `Kode Pairing Sesi [${sessionName}]: ${pair.toUpperCase()} | Nomor: +${phoneNumber}`);
-          kyu.pairingCodeResult = pair.toUpperCase();
-        }
-      }
-    }
-
-
 
     kyu.ev.on('creds.update', saveCreds);
 
@@ -240,6 +206,42 @@ global.activeSessions = global.activeSessions || new Map();
         addBotLog('ONLINE', `Sesi [${sessionName}] terhubung sebagai: ${botName}`);
       }
     });
+
+    // Baileys v7: socket is created with autoConnect: false — open the
+    // connection explicitly before requesting a pairing code.
+    await kyu.connect();
+
+    if (!kyu.authState.creds.registered) {
+      const rawNum = targetPhone || (global.botNumber && global.botNumber.replace(/[^0-9]/g, '').length >= 9 ? global.botNumber : null);
+      if (rawNum) {
+        let phoneNumber = rawNum.replace(/[^0-9]/g, '');
+        if (phoneNumber.startsWith('0')) {
+          phoneNumber = '62' + phoneNumber.slice(1);
+        }
+        await new Promise(r => setTimeout(r, 3000));
+
+        let rawCode;
+        try {
+          rawCode = await kyu.requestPairingCode(phoneNumber);
+        } catch (err) {
+          const fullErr = err.stack || err.message || String(err);
+          console.error(chalk.redBright(`[!] - Pairing Error Full Sesi [${sessionName}]:`), fullErr);
+          addBotLog('PAIRING_ERROR', `Pairing error sesi [${sessionName}] (+${phoneNumber}): ${err.message || String(err)} | Stack: ${err.stack || 'No stack'}`);
+        }
+
+        const pair = rawCode && rawCode.length === 8 
+          ? `${rawCode.slice(0, 4)}-${rawCode.slice(4, 8)}`
+          : rawCode;
+
+        if (pair) {
+          console.log(chalk.white.bold(`[✓] - Code [${sessionName}]`) + ' : ' + chalk.green.bold(pair.toUpperCase()) + ' | Phone: +' + phoneNumber);
+          addBotLog('PAIRING', `Kode Pairing Sesi [${sessionName}]: ${pair.toUpperCase()} | Nomor: +${phoneNumber}`);
+          kyu.pairingCodeResult = pair.toUpperCase();
+        }
+      }
+    }
+
+
 
     return kyu;
   };
