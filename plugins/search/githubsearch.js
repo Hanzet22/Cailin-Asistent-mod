@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -20,6 +20,7 @@ import * as cheerio from "cheerio";
 import yts from "yt-search";
 import { Buffer } from "buffer";
 import { contactQuoted, simpleQuoted } from '../../lib/fakeQuoted.js';
+
 
 
 
