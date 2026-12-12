@@ -5,7 +5,7 @@ import { addBotLog } from '../lib/logger.js';
 
 const NSFW_REGEX = /\b(nsfw|18\+|porn|porno|hentai|ecchi|lewd|nude|nudes|nudity|bikini|sexy|bokep|jav|xnxx|xvideos|pornhub|rule34|danbooru|gelbooru|nekopoi|loli|shota|waifu|cecan|boobs|tits|pussy|dick|cock|fuck|asshole|milf|bdsm|fetish)\b/i;
 
-const DANGEROUS_INPUT_REGEX = /(rm\s+-rf|\/etc\/passwd|~\/\.config\/gh\/hosts\.yml|hosts\.yml|\.env\b|\$\(|`|;\s*(rm|cat|curl|wget|bash|sh|nc|python|node)\b|&&\s*(rm|cat|curl|wget|bash|sh)\b|\|\s*(bash|sh)\b)/i;
+const DANGEROUS_INPUT_REGEX = /(rm\s+-rf|\/etc\/passwd|~\/.config\/gh\/hosts\.yml|hosts\.yml|\.env\b|\$\(|`|;\s*(rm|cat|curl|wget|bash|sh|nc|python|node)\b|&&\s*(rm|cat|curl|wget|bash|sh)\b|\|\s*(bash|sh)\b)/i;
 
 const SENSITIVE_PATH_SEGMENTS = [
   '.env',
