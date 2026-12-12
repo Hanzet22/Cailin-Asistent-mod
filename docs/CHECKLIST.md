@@ -24,10 +24,23 @@
 - [x] Add npm `overrides` pinning patched transitive versions (`minimatch ^3.1.5` ReDoS fix, `css-what ^8.1.0`, `css-select ^7.0.0`) — `npm audit` clean
 - [x] Fix dead upstream pointer: `core/updater.js` update-check now targets `Hanzet22/Cailin-Asistent-mod` (upstream repo/account deleted)
 - [x] Remove all dead `RynnStecu` links from README (badges, clone command, license section); attribution kept as plain text
+- [x] Upgrade every dependency to the latest published version: Baileys `7.2.0` (v7 connection-lifecycle adapted: `autoConnect: false` + explicit `connect()` in `index.js`, `lib/cloneManager.js`, `lib/pairingService.js`), `chalk` 6, `chokidar` 6, `ioredis` 6, `pino` 10, `axios` 1.22, `next` 16.5.1, `react` 19.3.1
+- [x] Remove `qrcode-terminal` (imported but never used) and unused devDependencies (`javascript-obfuscator`, `nodemon`)
+- [x] Replace dead Telegram/Website links in the `index.js` startup banner with the fork maintainer/repository
+- [x] Full WebUI rebuild & Next.js cutover: `app/` (Next.js 16) removed; `webui/` rebuilt on Astro 7.5.1 + @astrojs/node 11 (SSR standalone) + Vue 3.5 islands (CommandExplorer, AdminPanel) + React 19.3 islands (StatusCard, ChatWidget) + Tailwind CSS 4 (`@tailwindcss/vite`, CSS-first theme) + CSS Houdini worklet + TypeScript strict; 7 API endpoints ported 1:1 (status/commands/logs/chat/account/auth login+session) reusing `core/security.js` via a cookies shim; Rust bridge (`src/wasm/rustBridge.ts`) loads compiled WASM when built, JS mirror otherwise; `webui/Dockerfile` multi-stage `node:24-alpine`; `start-all.js` + root `Dockerfile` + README updated; verified: install 335 pkgs, `astro build` OK, live smoke (/, status, commands, chat 200, logs 401 unauth), `npm test` 38/38, audit 0-vuln
+- [x] New OTA update mechanism: `core/updater.js` gains pure helpers (`parseBehindCount`, `decideUpdate`) + `performOtaUpdate()` (preflight git checks → fetch → compare → `reset --hard` tracked-only → `npm ci` when deps changed; untracked runtime data untouched, hard timeouts, execFile arg-arrays only); owner plugin `!update`/`!ota` applies and optionally restarts (`--restart`); 6 new tests (38 total) + local E2E smoke (update applied, `session/` survives)
+- [x] Bloatware purge: `AGENT_PROOF.md` (session artifact) + duplicate `app/dash/` redirect page removed; all 15 deps re-verified used
+- [x] Attribution footer added to WebUI (`BaseLayout.astro`): "built by Mommy Kyu (original Cailin-Asistent) · maintained by Hanzet22 · MIT"; `global.version` synced to 2.1.0
+- [x] Rebrand entire project to `MinisterAgent`: npm `ministeragent`, docker `ministeragent`, repo refs `Hanzet22/Cailin-Asistent-mod`, admin cookie `ministeragent_admin_session`, banner/README/chat-reply `MinisterAgent v2.1.0`; original-project attribution (`Cailin-Asistent` by Mommy Kyu) preserved
+- [x] Add contributors section (README `👥 Kontributor` + `package.json` `author`/`contributors`)
+- [x] Anti-bypass hardening for the eval ban: `isBlockedCommand()` now normalizes input (NFKD accent fold, confusable-homoglyph map for Cyrillic/Greek lookalikes, separator stripping) so `e.v.a.l` / `EV AL` / Cyrillic-`е`-variants all match the blocklist; blocklist entries normalized identically at construction (digits: `gpt4`)
+- [x] Load-time code-execution guard in `CommandLoader.loadPlugin()`: plugin sources are scanned via new `containsForbiddenCode()` (`eval()`, `new Function()`, `Function()` constructor, `vm` module) and refused before import — a rogue/compromised plugin file can never run dynamic code even if the runtime command guard is bypassed
+- [x] 4 new tests (32 total): separator/homoglyph bypass variants blocked, no false positives on legit names (`aimenu`, `shuffle`, `bash`), forbidden-pattern detection + clean-code pass-through; smoke-verified on a live `CommandLoader` (evil plugin rejected, clean plugin loads, 102 real plugins → 0 false positives)
+- [x] Remove unreferenced bundled font binaries (`public/fonts/` Amarna + Monaspace OTF) — WebUI now loads Monaspace Argon via jsdelivr fontsource CDN (OFL); docs updated accordingly
 
 ## Remaining / Next Steps
 - [ ] Copy `.env.example` to `.env` and populate production secrets (`ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CSRF_SECRET`, `SESSION_SECRET`, `OWNER_NUMBERS`, `TRUST_PROXY`)
-- [ ] Run `npm install && npm run build` on Node 24 LTS and verify Next.js dashboard + Baileys bot startup
+- [ ] Run `npm install && npm run build` on Node 24 LTS and verify Astro 7 WebUI dashboard + Baileys bot startup
 - [ ] Run `cd webui && npm install && npm run build` and verify Astro + Vue + Houdini Paint Worklet in browser
 - [ ] Compile `rust-core/` via `wasm-pack build --target web --out-dir ../webui/src/wasm` and integrate WASM calls in `webui/`
 - [ ] Add axios redirect re-validation (interceptor) or migrate scrape plugins from axios to `safeFetch` (redirect-SSRF, see `docs/SECURITY_REVIEW.md` H1)

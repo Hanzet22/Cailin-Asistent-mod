@@ -37,7 +37,7 @@
 ## Fixed in this PR
 
 1. **Tests** — `tests/security.test.js`: 28 tests covering `isNsfwInput`, `containsDangerousPattern`, `isBlockedCommand`, `safeRepoPath`, `validateExternalUrl` (IPv4/IPv6/mapped/CGNAT), `checkRateLimit` (user/command/IP dims, window expiry, legacy form), `getClientIp` (TRUST_PROXY on/off), admin session HMAC round-trip + tamper/expiry/malformed rejection, `checkRobotsTxt`, `safeAxiosConfig`. Run with `npm test` (Node built-in test runner, no new dev dependency).
-2. **Redis rate limiting** — `checkRateLimit()` uses a Redis sorted-set sliding window (`cailin:rl:*`) when `REDIS_URL` is configured and reachable; falls back to the in-memory backend on any error or unset variable. Adds `ioredis` dependency.
+2. **Redis rate limiting** — `checkRateLimit()` uses a Redis sorted-set sliding window (`ministeragent:rl:*`) when `REDIS_URL` is configured and reachable; falls back to the in-memory backend on any error or unset variable. Adds `ioredis` dependency.
 3. **In-memory state pruning** — buckets pruned above 50k keys (oldest first).
 4. **`getClientIp()` proxy gating** — `TRUST_PROXY=true` required to honor proxy headers.
 5. **`safeFetch()` redirect re-validation** — every redirect hop re-runs the SSRF checks (max 4 hops).
