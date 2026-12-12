@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -22,9 +22,9 @@ const envOwners = process.env.OWNER_NUMBERS
   : ['62*****'];
 global.owner = envOwners;
 global.botNumber = process.env.BOT_NUMBER || '62****';
-global.botname = 'Cailin Assistant';
+global.botname = 'MinisterAgent';
 global.author = '@mommykyuu';
-global.version = '2.0.0';
+global.version = '2.1.0';
 global.body = 'Simple WhatsApp Bot.';
 global.vidmenu = './media/menu.mp4';
 global.banner1 = './media/menu.jpg';
