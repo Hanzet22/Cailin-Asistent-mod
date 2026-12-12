@@ -139,7 +139,8 @@ export class CommandLoader {
       if (entry?.filePath === filePath) this.commandMap.delete(name);
       if (entry?.aliases) {
         for (const al of entry.aliases) {
-          if (entry.filePath === filePath) this.commandMap.delete(al);
+          const e = this.commandMap.get(al);
+          if (e?.filePath === filePath) this.commandMap.delete(al);
         }
       }
     }
