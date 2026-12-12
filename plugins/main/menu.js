@@ -1,6 +1,6 @@
 /**
 
-   * WhatsApp bot Cailin Assistant using baileys (@wishkeysocket/baileys)
+   * WhatsApp bot MinisterAgent using baileys (@wishkeysocket/baileys)
    * Type plugins  | Modules ESM
    * Creator Mommy kyu
    * Follow https://whatsapp.com/channel/0029Vb7gcbuLdQelWzrTzD3D
@@ -55,7 +55,7 @@ let handler = async (m, { kyu, ctx, args, text, command, prefix }) => {
     const sender = m.sender || ctx.sender || '';
     const no = sender.split('@')[0] || 'User';
     const userData = global.db?.user?.[sender];
-    const botName = global.botname || global.bot?.name || 'Cailin Assistant';
+    const botName = global.botname || global.bot?.name || 'MinisterAgent';
     const prfx = `[ ${prefix || '.'} ]`;
     const sub = (args[0] || text || '').toLowerCase().trim();
 
